@@ -1,0 +1,505 @@
+   1              	 .cpu cortex-m0
+   2              	 .eabi_attribute 20,1
+   3              	 .eabi_attribute 21,1
+   4              	 .eabi_attribute 23,3
+   5              	 .eabi_attribute 24,1
+   6              	 .eabi_attribute 25,1
+   7              	 .eabi_attribute 26,1
+   8              	 .eabi_attribute 30,6
+   9              	 .eabi_attribute 34,0
+  10              	 .eabi_attribute 18,4
+  11              	 .file "app_gpio.c"
+  12              	 .text
+  13              	.Ltext0:
+  14              	 .cfi_sections .debug_frame
+  15              	 .section .text.XMC_GPIO_ToggleOutput,"ax",%progbits
+  16              	 .align 1
+  17              	 .arch armv6s-m
+  18              	 .syntax unified
+  19              	 .code 16
+  20              	 .thumb_func
+  21              	 .fpu softvfp
+  23              	XMC_GPIO_ToggleOutput:
+  24              	.LFB45:
+  25              	 .file 1 "..//Libraries/XMCLib/inc/xmc_gpio.h"
+   1:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+   2:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @file xmc_gpio.h
+   3:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @date 2015-06-20
+   4:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+   5:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @cond
+   6:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+   7:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * XMClib v2.1.18 - XMC Peripheral Driver Library 
+   8:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+   9:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Copyright (c) 2015-2018, Infineon Technologies AG
+  10:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * All rights reserved.                        
+  11:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *                                             
+  12:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Redistribution and use in source and binary forms, with or without modification,are permitted pr
+  13:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * following conditions are met:   
+  14:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *                                                                              
+  15:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Redistributions of source code must retain the above copyright notice, this list of conditions a
+  16:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * disclaimer.                        
+  17:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * 
+  18:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Redistributions in binary form must reproduce the above copyright notice, this list of condition
+  19:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * disclaimer in the documentation and/or other materials provided with the distribution.          
+  20:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * 
+  21:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Neither the name of the copyright holders nor the names of its contributors may be used to endor
+  22:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * products derived from this software without specific prior written permission.                  
+  23:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *                                                                              
+  24:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR I
+  25:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTI
+  26:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE  FOR ANY DIRECT, IN
+  27:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBS
+  28:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THE
+  29:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * WHETHER IN CONTRACT, STRICT LIABILITY,OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY
+  30:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.                            
+  31:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *                                                                              
+  32:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * To improve the quality of the software, users are encouraged to share modifications, enhancement
+  33:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Infineon Technologies AG dave@infineon.com).                                                    
+  34:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+  35:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  36:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Change History
+  37:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * --------------
+  38:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  39:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * 2015-02-20:
+  40:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *     - Initial draft<br>
+  41:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *     - Documentation improved <br>
+  42:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *      
+  43:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * 2015-06-20:
+  44:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *     - Removed version macros and declaration of GetDriverVersion API
+  45:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  46:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @endcond
+  47:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  48:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+  49:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  50:..//Libraries/XMCLib/inc/xmc_gpio.h **** #ifndef XMC_GPIO_H
+  51:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define XMC_GPIO_H
+  52:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  53:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**************************************************************************************************
+  54:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * HEADER FILES
+  55:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+  56:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  57:..//Libraries/XMCLib/inc/xmc_gpio.h **** #include "xmc_common.h"
+  58:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  59:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+  60:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @addtogroup XMClib XMC Peripheral Library
+  61:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @{
+  62:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+  63:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  64:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+  65:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @addtogroup GPIO
+  66:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @brief General Purpose Input Output (GPIO) driver for the XMC microcontroller family.
+  67:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  68:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * GPIO driver provide a generic and very flexible software interface for all standard digital I/O 
+  69:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Each port slice has individual interfaces for the operation as General Purpose I/O and it furthe
+  70:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * connectivity to the on-chip periphery and the control for the pad characteristics. 
+  71:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  72:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * The driver is divided into Input and Output mode.
+  73:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  74:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Input mode features:
+  75:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Configuration structure XMC_GPIO_CONFIG_t and initialization function XMC_GPIO_Init()
+  76:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Allows the selection of weak pull-up or pull-down device. Configuration structure XMC_GPIO_MO
+  77:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \if XMC1
+  78:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Allows the selection of input hysteresis. XMC_GPIO_SetInputHysteresis()
+  79:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \endif
+  80:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  81:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * 
+  82:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Output mode features:
+  83:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Allows the selection of push pull/open drain and Alternate output. Configuration structure XM
+  84:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \if XMC4
+  85:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Allows the selection of pad driver strength. Configuration structure XMC_GPIO_OUTPUT_STRENGTH
+  86:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \endif
+  87:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  88:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * -# Allows the selection of initial output level. Configuration structure XMC_GPIO_OUTPUT_LEVEL_t
+  89:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+  90:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *@{
+  91:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+  92:..//Libraries/XMCLib/inc/xmc_gpio.h ****  
+  93:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**************************************************************************************************
+  94:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * MACROS
+  95:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+  96:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+  97:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define PORT_IOCR_PC_Pos PORT0_IOCR0_PC0_Pos
+  98:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define PORT_IOCR_PC_Msk PORT0_IOCR0_PC0_Msk
+  99:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 100:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define PORT_IOCR_PC_Size 				(8U)
+ 101:..//Libraries/XMCLib/inc/xmc_gpio.h **** 											
+ 102:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 103:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define XMC_GPIO_CHECK_OUTPUT_LEVEL(level) ((level == XMC_GPIO_OUTPUT_LEVEL_LOW) || \
+ 104:..//Libraries/XMCLib/inc/xmc_gpio.h ****                                             (level == XMC_GPIO_OUTPUT_LEVEL_HIGH))
+ 105:..//Libraries/XMCLib/inc/xmc_gpio.h ****                                             
+ 106:..//Libraries/XMCLib/inc/xmc_gpio.h **** #define XMC_GPIO_CHECK_HWCTRL(hwctrl) ((hwctrl == XMC_GPIO_HWCTRL_DISABLED) || \
+ 107:..//Libraries/XMCLib/inc/xmc_gpio.h ****                                        (hwctrl == XMC_GPIO_HWCTRL_PERIPHERAL1) || \
+ 108:..//Libraries/XMCLib/inc/xmc_gpio.h ****                                        (hwctrl == XMC_GPIO_HWCTRL_PERIPHERAL2))                    
+ 109:..//Libraries/XMCLib/inc/xmc_gpio.h ****                                             
+ 110:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**************************************************************************************************
+ 111:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * ENUMS
+ 112:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+ 113:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 114:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 115:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 116:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Defines output level of a pin. Use type \a XMC_GPIO_OUTPUT_LEVEL_t for this enum.
+ 117:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 118:..//Libraries/XMCLib/inc/xmc_gpio.h **** typedef enum XMC_GPIO_OUTPUT_LEVEL
+ 119:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+ 120:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_GPIO_OUTPUT_LEVEL_LOW  = 0x10000U, /**<  Reset bit */
+ 121:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_GPIO_OUTPUT_LEVEL_HIGH = 0x1U, 	/**< Set bit  */
+ 122:..//Libraries/XMCLib/inc/xmc_gpio.h **** } XMC_GPIO_OUTPUT_LEVEL_t;
+ 123:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 124:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 125:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Defines direct hardware control characteristics of the pin . Use type \a XMC_GPIO_HWCTRL_t for t
+ 126:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 127:..//Libraries/XMCLib/inc/xmc_gpio.h **** typedef enum XMC_GPIO_HWCTRL
+ 128:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+ 129:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_GPIO_HWCTRL_DISABLED     = 0x0U, /**<  Software control only */
+ 130:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_GPIO_HWCTRL_PERIPHERAL1  = 0x1U, /**<  HWI0/HWO0 control path can override the software confi
+ 131:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_GPIO_HWCTRL_PERIPHERAL2  = 0x2U  /**<  HWI1/HWO1 control path can override the software confi
+ 132:..//Libraries/XMCLib/inc/xmc_gpio.h **** } XMC_GPIO_HWCTRL_t;
+ 133:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 134:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**************************************************************************************************
+ 135:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * DEVICE FAMILY EXTENSIONS
+ 136:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+ 137:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 138:..//Libraries/XMCLib/inc/xmc_gpio.h ****  #if UC_FAMILY == XMC1
+ 139:..//Libraries/XMCLib/inc/xmc_gpio.h **** #include "xmc1_gpio.h"
+ 140:..//Libraries/XMCLib/inc/xmc_gpio.h **** #elif UC_FAMILY == XMC4
+ 141:..//Libraries/XMCLib/inc/xmc_gpio.h **** #include "xmc4_gpio.h"
+ 142:..//Libraries/XMCLib/inc/xmc_gpio.h **** #else
+ 143:..//Libraries/XMCLib/inc/xmc_gpio.h **** #error "xmc_gpio.h: family device not supported"
+ 144:..//Libraries/XMCLib/inc/xmc_gpio.h **** #endif
+ 145:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 146:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**************************************************************************************************
+ 147:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * API PROTOTYPES
+ 148:..//Libraries/XMCLib/inc/xmc_gpio.h ****  **************************************************************************************************
+ 149:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 150:..//Libraries/XMCLib/inc/xmc_gpio.h **** #ifdef __cplusplus
+ 151:..//Libraries/XMCLib/inc/xmc_gpio.h **** extern "C" {
+ 152:..//Libraries/XMCLib/inc/xmc_gpio.h **** #endif
+ 153:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 154:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 155:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 156:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  port	  Constant pointer pointing to GPIO port, to access port registers like Pn_OUT,Pn_O
+ 157:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  pin	  Port pin number.
+ 158:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  config GPIO configuration data structure. Refer data structure @ref XMC_GPIO_CONFIG_t fo
+ 159:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 160:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return None
+ 161:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 162:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Description:</b><br>
+ 163:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \if XMC1
+ 164:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Initializes input / output mode settings like, pull up / pull down devices,hysteresis, push pull
+ 165:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Also configures alternate function outputs and clears hardware port control for a selected \a po
+ 166:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \a config provides selected I/O settings. It configures hardware registers Pn_IOCR,Pn_OUT, Pn_OM
+ 167:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \endif
+ 168:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \if XMC4
+ 169:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Initializes input / output mode settings like, pull up / pull down devices,push pull /open drain
+ 170:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Also configures alternate function outputs and clears hardware port control for selected \a port
+ 171:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * It configures hardware registers Pn_IOCR,Pn_OUT,Pn_OMR,Pn_PDISC and Pn_PDR.\n
+ 172:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \endif
+ 173:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 174:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Related APIs:</b><BR>
+ 175:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  None
+ 176:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 177:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Note:</b><br>
+ 178:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * This API is called in definition of DAVE_init by code generation and therefore should not be exp
+ 179:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * for the normal operation. Use other APIs only after DAVE_init is called successfully (returns DA
+ 180:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 181:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 182:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 183:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 184:..//Libraries/XMCLib/inc/xmc_gpio.h ****  
+ 185:..//Libraries/XMCLib/inc/xmc_gpio.h **** void XMC_GPIO_Init(XMC_GPIO_PORT_t *const port, const uint8_t pin, const XMC_GPIO_CONFIG_t *const c
+ 186:..//Libraries/XMCLib/inc/xmc_gpio.h ****  
+ 187:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 188:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 189:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  port	Constant pointer pointing to GPIO port, to access hardware register Pn_IOCR.
+ 190:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  pin	Port pin number.
+ 191:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  mode input / output functionality selection. Refer @ref XMC_GPIO_MODE_t for valid values
+ 192:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 193:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return None
+ 194:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 195:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Description:</b><br>
+ 196:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Sets digital input and output driver functionality and characteristics of a GPIO port pin. It co
+ 197:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * registers Pn_IOCR. \a mode is initially configured during initialization in XMC_GPIO_Init(). Cal
+ 198:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * the port direction functionality as needed later in the program.
+ 199:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 200:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Related APIs:</b><BR>
+ 201:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  None
+ 202:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 203:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 204:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 205:..//Libraries/XMCLib/inc/xmc_gpio.h **** void XMC_GPIO_SetMode(XMC_GPIO_PORT_t *const port, const uint8_t pin, const XMC_GPIO_MODE_t mode);
+ 206:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 207:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 208:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 209:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 210:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  port	 Constant pointer pointing to GPIO port, to access hardware register Pn_OMR.
+ 211:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  pin	 Port pin number.
+ 212:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  level output level selection. Refer @ref XMC_GPIO_OUTPUT_LEVEL_t for valid values.
+ 213:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 214:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return None
+ 215:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 216:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Description:</b><br>
+ 217:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Set port pin output level to high or low.It configures hardware registers Pn_OMR.\a level is ini
+ 218:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * configured during initialization in XMC_GPIO_Init(). Call this API to alter output level as need
+ 219:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 220:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Related APIs:</b><BR>
+ 221:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  XMC_GPIO_SetOutputHigh(), XMC_GPIO_SetOutputLow().
+ 222:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 223:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Note:</b><br>
+ 224:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Prior to this api, user has to configure port pin to output mode using XMC_GPIO_SetMode().
+ 225:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 226:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 227:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 228:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 229:..//Libraries/XMCLib/inc/xmc_gpio.h **** __STATIC_INLINE void XMC_GPIO_SetOutputLevel(XMC_GPIO_PORT_t *const port, const uint8_t pin, const 
+ 230:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+ 231:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_ASSERT("XMC_GPIO_SetOutputLevel: Invalid port", XMC_GPIO_CHECK_OUTPUT_PORT(port));
+ 232:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_ASSERT("XMC_GPIO_SetOutputLevel: Invalid output level", XMC_GPIO_CHECK_OUTPUT_LEVEL(level));
+ 233:..//Libraries/XMCLib/inc/xmc_gpio.h ****   
+ 234:..//Libraries/XMCLib/inc/xmc_gpio.h ****   port->OMR = (uint32_t)level << pin;
+ 235:..//Libraries/XMCLib/inc/xmc_gpio.h **** }
+ 236:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 237:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 238:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 239:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  port constant pointer pointing to GPIO port, to access hardware register Pn_OMR.
+ 240:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  pin	Port pin number.
+ 241:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 242:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return None
+ 243:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 244:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Description:</b><br>
+ 245:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  Sets port pin output to high. It configures hardware registers Pn_OMR.
+ 246:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 247:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  \par<b>Related APIs:</b><BR>
+ 248:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *  XMC_GPIO_SetOutputLow()
+ 249:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 250:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Note:</b><br>
+ 251:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Prior to this api, user has to configure port pin to output mode using XMC_GPIO_SetMode().\n
+ 252:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Register Pn_OMR is virtual and does not contain any flip-flop. A read action delivers the value 
+ 253:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 254:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 255:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 256:..//Libraries/XMCLib/inc/xmc_gpio.h **** __STATIC_INLINE void XMC_GPIO_SetOutputHigh(XMC_GPIO_PORT_t *const port, const uint8_t pin)
+ 257:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+ 258:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_ASSERT("XMC_GPIO_SetOutputHigh: Invalid port", XMC_GPIO_CHECK_OUTPUT_PORT(port));
+ 259:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 260:..//Libraries/XMCLib/inc/xmc_gpio.h ****   port->OMR = (uint32_t)0x1U << pin;
+ 261:..//Libraries/XMCLib/inc/xmc_gpio.h **** }
+ 262:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 263:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 264:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 265:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  port	constant pointer pointing to GPIO port, to access hardware register Pn_OMR.
+ 266:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param  pin	port pin number.
+ 267:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 268:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return  None
+ 269:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 270:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *\par<b>Description:</b><br>
+ 271:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Sets port pin output to low. It configures hardware registers Pn_OMR.\n
+ 272:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 273:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Related APIs:</b><BR>>
+ 274:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * XMC_GPIO_SetOutputHigh()
+ 275:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 276:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *\par<b>Note:</b><br>
+ 277:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Prior to this api, user has to configure port pin to output mode using XMC_GPIO_SetMode().
+ 278:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Register Pn_OMR is virtual and does not contain any flip-flop. A read action delivers the value 
+ 279:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 280:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 281:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 282:..//Libraries/XMCLib/inc/xmc_gpio.h **** __STATIC_INLINE void XMC_GPIO_SetOutputLow(XMC_GPIO_PORT_t *const port, const uint8_t pin)
+ 283:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+ 284:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_ASSERT("XMC_GPIO_SetOutputLow: Invalid port", XMC_GPIO_CHECK_OUTPUT_PORT(port));
+ 285:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 286:..//Libraries/XMCLib/inc/xmc_gpio.h ****   port->OMR = 0x10000U << pin;
+ 287:..//Libraries/XMCLib/inc/xmc_gpio.h **** }
+ 288:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 289:..//Libraries/XMCLib/inc/xmc_gpio.h **** /**
+ 290:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 291:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param port constant pointer pointing to GPIO port, to access hardware register Pn_OMR.
+ 292:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @param pin  port pin number.
+ 293:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 294:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * @return None
+ 295:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 296:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Description:</b><br>
+ 297:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Configures port pin output to Toggle. It configures hardware registers Pn_OMR.
+ 298:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 299:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Related APIs:</b><BR>
+ 300:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * XMC_GPIO_SetOutputHigh(), XMC_GPIO_SetOutputLow().
+ 301:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 302:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * \par<b>Note:</b><br>
+ 303:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * Prior to this api, user has to configure port pin to output mode using XMC_GPIO_SetMode(). Regis
+ 304:..//Libraries/XMCLib/inc/xmc_gpio.h ****  * and does not contain any flip-flop. A read action delivers the value of 0.
+ 305:..//Libraries/XMCLib/inc/xmc_gpio.h ****  *
+ 306:..//Libraries/XMCLib/inc/xmc_gpio.h ****  */
+ 307:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 308:..//Libraries/XMCLib/inc/xmc_gpio.h **** __STATIC_INLINE void XMC_GPIO_ToggleOutput(XMC_GPIO_PORT_t *const port, const uint8_t pin)
+ 309:..//Libraries/XMCLib/inc/xmc_gpio.h **** {
+  26              	 .loc 1 309 1
+  27              	 .cfi_startproc
+  28              	 
+  29              	 
+  30 0000 80B5     	 push {r7,lr}
+  31              	.LCFI0:
+  32              	 .cfi_def_cfa_offset 8
+  33              	 .cfi_offset 7,-8
+  34              	 .cfi_offset 14,-4
+  35 0002 82B0     	 sub sp,sp,#8
+  36              	.LCFI1:
+  37              	 .cfi_def_cfa_offset 16
+  38 0004 00AF     	 add r7,sp,#0
+  39              	.LCFI2:
+  40              	 .cfi_def_cfa_register 7
+  41 0006 7860     	 str r0,[r7,#4]
+  42 0008 0A00     	 movs r2,r1
+  43 000a FB1C     	 adds r3,r7,#3
+  44 000c 1A70     	 strb r2,[r3]
+ 310:..//Libraries/XMCLib/inc/xmc_gpio.h ****   XMC_ASSERT("XMC_GPIO_ToggleOutput: Invalid port", XMC_GPIO_CHECK_OUTPUT_PORT(port));
+ 311:..//Libraries/XMCLib/inc/xmc_gpio.h **** 
+ 312:..//Libraries/XMCLib/inc/xmc_gpio.h ****   port->OMR = 0x10001U << pin;
+  45              	 .loc 1 312 24
+  46 000e FB1C     	 adds r3,r7,#3
+  47 0010 1B78     	 ldrb r3,[r3]
+  48 0012 044A     	 ldr r2,.L2
+  49 0014 9A40     	 lsls r2,r2,r3
+  50              	 .loc 1 312 13
+  51 0016 7B68     	 ldr r3,[r7,#4]
+  52 0018 5A60     	 str r2,[r3,#4]
+ 313:..//Libraries/XMCLib/inc/xmc_gpio.h **** }
+  53              	 .loc 1 313 1
+  54 001a C046     	 nop
+  55 001c BD46     	 mov sp,r7
+  56 001e 02B0     	 add sp,sp,#8
+  57              	 
+  58 0020 80BD     	 pop {r7,pc}
+  59              	.L3:
+  60 0022 C046     	 .align 2
+  61              	.L2:
+  62 0024 01000100 	 .word 65537
+  63              	 .cfi_endproc
+  64              	.LFE45:
+  66              	 .global LED_pin_config
+  67              	 .section .data.LED_pin_config,"aw"
+  68              	 .align 2
+  71              	LED_pin_config:
+  72 0000 80       	 .byte -128
+  73 0001 000000   	 .space 3
+  74 0004 01000000 	 .word 1
+  75              	 .section .text.App_GPIO_Init,"ax",%progbits
+  76              	 .align 1
+  77              	 .global App_GPIO_Init
+  78              	 .syntax unified
+  79              	 .code 16
+  80              	 .thumb_func
+  81              	 .fpu softvfp
+  83              	App_GPIO_Init:
+  84              	.LFB51:
+  85              	 .file 2 "../App/app_gpio.c"
+   1:../App/app_gpio.c **** #include "app_gpio.h"
+   2:../App/app_gpio.c **** 
+   3:../App/app_gpio.c **** #define LED0 P0_0
+   4:../App/app_gpio.c **** 
+   5:../App/app_gpio.c **** /* Port pins output mode configuration */
+   6:../App/app_gpio.c **** XMC_GPIO_CONFIG_t LED_pin_config =
+   7:../App/app_gpio.c ****     {
+   8:../App/app_gpio.c ****         .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
+   9:../App/app_gpio.c ****         .output_level = 1U};
+  10:../App/app_gpio.c **** 
+  11:../App/app_gpio.c **** void App_GPIO_Init( void )
+  12:../App/app_gpio.c **** {
+  86              	 .loc 2 12 1
+  87              	 .cfi_startproc
+  88              	 
+  89              	 
+  90 0000 80B5     	 push {r7,lr}
+  91              	.LCFI3:
+  92              	 .cfi_def_cfa_offset 8
+  93              	 .cfi_offset 7,-8
+  94              	 .cfi_offset 14,-4
+  95 0002 00AF     	 add r7,sp,#0
+  96              	.LCFI4:
+  97              	 .cfi_def_cfa_register 7
+  13:../App/app_gpio.c ****     XMC_GPIO_Init( LED0, &LED_pin_config );
+  98              	 .loc 2 13 5
+  99 0004 044B     	 ldr r3,.L5
+ 100 0006 0548     	 ldr r0,.L5+4
+ 101 0008 1A00     	 movs r2,r3
+ 102 000a 0021     	 movs r1,#0
+ 103 000c FFF7FEFF 	 bl XMC_GPIO_Init
+  14:../App/app_gpio.c **** }
+ 104              	 .loc 2 14 1
+ 105 0010 C046     	 nop
+ 106 0012 BD46     	 mov sp,r7
+ 107              	 
+ 108 0014 80BD     	 pop {r7,pc}
+ 109              	.L6:
+ 110 0016 C046     	 .align 2
+ 111              	.L5:
+ 112 0018 00000000 	 .word LED_pin_config
+ 113 001c 00000440 	 .word 1074003968
+ 114              	 .cfi_endproc
+ 115              	.LFE51:
+ 117              	 .section .text.App_GPIO_ToggleLED_0,"ax",%progbits
+ 118              	 .align 1
+ 119              	 .global App_GPIO_ToggleLED_0
+ 120              	 .syntax unified
+ 121              	 .code 16
+ 122              	 .thumb_func
+ 123              	 .fpu softvfp
+ 125              	App_GPIO_ToggleLED_0:
+ 126              	.LFB52:
+  15:../App/app_gpio.c **** 
+  16:../App/app_gpio.c **** void App_GPIO_ToggleLED_0( void )
+  17:../App/app_gpio.c **** {
+ 127              	 .loc 2 17 1
+ 128              	 .cfi_startproc
+ 129              	 
+ 130              	 
+ 131 0000 80B5     	 push {r7,lr}
+ 132              	.LCFI5:
+ 133              	 .cfi_def_cfa_offset 8
+ 134              	 .cfi_offset 7,-8
+ 135              	 .cfi_offset 14,-4
+ 136 0002 00AF     	 add r7,sp,#0
+ 137              	.LCFI6:
+ 138              	 .cfi_def_cfa_register 7
+  18:../App/app_gpio.c ****     XMC_GPIO_ToggleOutput( LED0 );
+ 139              	 .loc 2 18 5
+ 140 0004 034B     	 ldr r3,.L8
+ 141 0006 0021     	 movs r1,#0
+ 142 0008 1800     	 movs r0,r3
+ 143 000a FFF7FEFF 	 bl XMC_GPIO_ToggleOutput
+  19:../App/app_gpio.c **** }...
+ 144              	 .loc 2 19 1
+ 145 000e C046     	 nop
+ 146 0010 BD46     	 mov sp,r7
+ 147              	 
+ 148 0012 80BD     	 pop {r7,pc}
+ 149              	.L9:
+ 150              	 .align 2
+ 151              	.L8:
+ 152 0014 00000440 	 .word 1074003968
+ 153              	 .cfi_endproc
+ 154              	.LFE52:
+ 156              	 .text
+ 157              	.Letext0:
+ 158              	 .file 3 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/arm-none-eabi/include/machine/_default_types.h"
+ 159              	 .file 4 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/arm-none-eabi/include/sys/_stdint.h"
+ 160              	 .file 5 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/arm-none-eabi/include/sys/lock.h"
+ 161              	 .file 6 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/arm-none-eabi/include/sys/_types.h"
+ 162              	 .file 7 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/lib/gcc/arm-none-eabi/9.2.1/include/stddef.h"
+ 163              	 .file 8 "/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major/arm-none-eabi/include/sys/reent.h"
+ 164              	 .file 9 "..//Libraries/CMSIS/Infineon/XMC1300_series/Include/system_XMC1300.h"
+ 165              	 .file 10 "..//Libraries/XMCLib/inc/xmc1_gpio.h"
+DEFINED SYMBOLS
+                            *ABS*:0000000000000000 app_gpio.c
+    {standard input}:16     .text.XMC_GPIO_ToggleOutput:0000000000000000 $t
+    {standard input}:23     .text.XMC_GPIO_ToggleOutput:0000000000000000 XMC_GPIO_ToggleOutput
+    {standard input}:62     .text.XMC_GPIO_ToggleOutput:0000000000000024 $d
+    {standard input}:71     .data.LED_pin_config:0000000000000000 LED_pin_config
+    {standard input}:68     .data.LED_pin_config:0000000000000000 $d
+    {standard input}:76     .text.App_GPIO_Init:0000000000000000 $t
+    {standard input}:83     .text.App_GPIO_Init:0000000000000000 App_GPIO_Init
+    {standard input}:112    .text.App_GPIO_Init:0000000000000018 $d
+    {standard input}:118    .text.App_GPIO_ToggleLED_0:0000000000000000 $t
+    {standard input}:125    .text.App_GPIO_ToggleLED_0:0000000000000000 App_GPIO_ToggleLED_0
+    {standard input}:152    .text.App_GPIO_ToggleLED_0:0000000000000014 $d
+
+UNDEFINED SYMBOLS
+XMC_GPIO_Init
