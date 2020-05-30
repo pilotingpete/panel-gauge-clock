@@ -1,14 +1,14 @@
 
 PROJ_NAME = panel_gauge_clock
-BIN_DIR = Bin
 
-BUILD_FILE = $(BIN_DIR)/$(PROJ_NAME)
+BUILD_FILE = Bin/$(PROJ_NAME)
 
 # All of the sources participating in the build are defined here
 -include sources.mk
 -include Libraries/XMCLib/src/subdir.mk
 -include Libraries/Newlib/subdir.mk
 -include Startup/subdir.mk
+-include Hld/subdir.mk
 -include App/subdir.mk
 
 ifneq ($(MAKECMDGOALS),clean)

@@ -1,22 +1,9 @@
-ELF_SRCS := 
-S_SRCS := 
-C_SRCS := 
-S_UPPER_SRCS := 
-O_SRCS := 
-OBJS := 
-SECONDARY_FLASH := 
-SECONDARY_LIST := 
-SECONDARY_SIZE := 
-ARM_GCC_FOR_XMC_LINKER_OUTPUT_TYPE_OUTPUTS := 
-S_DEPS := 
-S_UPPER_DEPS := 
-C_DEPS := 
-TOOLCHAIN_ROOT := 
-
-# Every subdirectory with source files must be described here
-SUBDIRS := \
-Libraries/Newlib \
-Libraries/XMCLib/src \
-Startup \
+# All header locations for the compiler to search go here.
+INCLUDE_DIR := \
+Libraries/XMCLib/inc \
+Libraries/CMSIS/Include \
+Libraries/CMSIS/Infineon/XMC1300_series/Include \
+Hld \
 App \
 
+INCLUDE_PATHS = $(addprefix -I $(PROJECT_LOC)/, $(INCLUDE_DIR))
