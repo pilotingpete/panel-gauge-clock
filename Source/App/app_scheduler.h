@@ -22,6 +22,8 @@ typedef struct
 #define TASK_LIST__END { 0u, 0u, NULL } };
 /* clang-format on */
 
+void App_Scheduler_Init( void );
+
 /** Run the scheduler task array.
  * The task array should have a NULL pointer reference for the function
  * in the last entry. This is how the scheduler knows it has reached

@@ -1,12 +1,15 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Source/Hld/hld_gpio.c
+../Source/Hld/hld_gpio.c \
+../Source/Hld/hld_wdt.c
 
 OBJS += \
-./Hld/hld_gpio.o
+./Hld/hld_gpio.o \
+./Hld/hld_wdt.o
 
 C_DEPS += \
-.Hld/hld_gpio.d
+.Hld/hld_gpio.d \
+.Hld/hld_wdt.d
 
 
 # Each subdirectory must supply rules for building sources it contributes

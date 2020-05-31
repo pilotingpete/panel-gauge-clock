@@ -1,7 +1,15 @@
 #include "app_scheduler.h"
 
+#define TICKS_PER_SECOND 1000
+
 /* The task scheduler tick counter for running tasks. */
 static volatile uint32_t sys_tick = 0;
+
+void App_Scheduler_Init( void )
+{
+    /* Initialize SysTick and interrupt. */
+    SysTick_Config( SystemCoreClock / TICKS_PER_SECOND );
+}
 
 void App_Scheduler_Run_Tasks( task_t *tasks )
 {
@@ -34,4 +42,10 @@ uint32_t App_Scheduler_Get_Sys_Tick( void )
     } while( check_tick != sys_tick );
 
     return check_tick;
+}
+
+/* ISR called at regular intervals and advances the scheduler tick counter. */
+void SysTick_Handler( void )
+{
+    App_Scheduler_Bump_Sys_Tick();
 }

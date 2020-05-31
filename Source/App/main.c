@@ -1,32 +1,33 @@
 #include <xmc_common.h>
 
-#include "hld_gpio.h"
 #include "app_scheduler.h"
-
-#define TICKS_PER_SECOND 1000
+#include "hld_gpio.h"
+#include "hld_wdt.h"
 
 /* clang-format off */
 TASK_LIST__BEGIN
-    TASK_LIST__TASK( 100, 0, Hld_GPIO_ToggleLED_0 )
+    TASK_LIST__TASK( 50, 0, Hld_GPIO_ToggleLED_0 )
 TASK_LIST__END
 /* clang-format on */
 
 int main( void )
 {
-    /* Initialize SysTick and interrupt. */
-    SysTick_Config( SystemCoreClock / TICKS_PER_SECOND );
+    for( uint32_t i = 0; i < 10; i++ )
+    {
+        for( uint32_t cnt = 0; cnt<65530; cnt++ )
+        {
+            Hld_GPIO_ToggleLED_0();
+        }
+    }
 
     Hld_GPIO_Init();
+
+    Hld_WDT_Init();
+    App_Scheduler_Init();
 
     while( 1U )
     {
         /* Run all the tasks in tasks[] */
         App_Scheduler_Run_Tasks( tasks );
     }
-}
-
-/* ISR called at regular intervals and advances the scheduler tick counter. */
-void SysTick_Handler( void )
-{
-    App_Scheduler_Bump_Sys_Tick();
 }

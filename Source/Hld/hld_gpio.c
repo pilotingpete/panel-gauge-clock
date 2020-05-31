@@ -3,7 +3,7 @@
 #define LED0 P0_0
 
 /* Port pins output mode configuration */
-XMC_GPIO_CONFIG_t LED_pin_config =
+const XMC_GPIO_CONFIG_t LED_pin_config =
     {
         .mode = XMC_GPIO_MODE_OUTPUT_PUSH_PULL,
         .output_level = 1U};
