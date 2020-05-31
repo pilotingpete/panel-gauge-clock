@@ -8,7 +8,7 @@ BUILD_FILE = Bin/$(PROJ_NAME)
 -include Libraries/XMCLib/src/subdir.mk
 -include Libraries/Newlib/subdir.mk
 -include Startup/subdir.mk
--include Hld/subdir.mk
+-include Feat/subdir.mk
 -include App/subdir.mk
 
 ifneq ($(MAKECMDGOALS),clean)

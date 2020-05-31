@@ -1,19 +1,19 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Source/Hld/hld_gpio.c \
-../Source/Hld/hld_wdt.c
+../Source/Feat/feat_gpio.c \
+../Source/Feat/feat_wdt.c
 
 OBJS += \
-./Hld/hld_gpio.o \
-./Hld/hld_wdt.o
+./Feat/feat_gpio.o \
+./Feat/feat_wdt.o
 
 C_DEPS += \
-.Hld/hld_gpio.d \
-.Hld/hld_wdt.d
+.Feat/feat_gpio.d \
+.Feat/feat_wdt.d
 
 
 # Each subdirectory must supply rules for building sources it contributes
-Hld/%.o: ../Source/Hld/%.c
+Feat/%.o: ../Source/Feat/%.c
 	@echo 'Building file: $<'
 	@echo 'Invoking: ARM-GCC C Compiler'
 	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" \
