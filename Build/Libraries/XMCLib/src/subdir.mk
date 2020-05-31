@@ -1,31 +1,31 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Libraries/XMCLib/src/xmc1_eru.c \
-../Libraries/XMCLib/src/xmc1_flash.c \
-../Libraries/XMCLib/src/xmc1_gpio.c \
-../Libraries/XMCLib/src/xmc1_rtc.c \
-../Libraries/XMCLib/src/xmc1_scu.c \
-../Libraries/XMCLib/src/xmc_acmp.c \
-../Libraries/XMCLib/src/xmc_bccu.c \
-../Libraries/XMCLib/src/xmc_can.c \
-../Libraries/XMCLib/src/xmc_ccu4.c \
-../Libraries/XMCLib/src/xmc_ccu8.c \
-../Libraries/XMCLib/src/xmc_common.c \
-../Libraries/XMCLib/src/xmc_eru.c \
-../Libraries/XMCLib/src/xmc_gpio.c \
-../Libraries/XMCLib/src/xmc_i2c.c \
-../Libraries/XMCLib/src/xmc_i2s.c \
-../Libraries/XMCLib/src/xmc_ledts.c \
-../Libraries/XMCLib/src/xmc_math.c \
-../Libraries/XMCLib/src/xmc_pau.c \
-../Libraries/XMCLib/src/xmc_posif.c \
-../Libraries/XMCLib/src/xmc_prng.c \
-../Libraries/XMCLib/src/xmc_rtc.c \
-../Libraries/XMCLib/src/xmc_spi.c \
-../Libraries/XMCLib/src/xmc_uart.c \
-../Libraries/XMCLib/src/xmc_usic.c \
-../Libraries/XMCLib/src/xmc_vadc.c \
-../Libraries/XMCLib/src/xmc_wdt.c 
+../Source/Libraries/XMCLib/src/xmc1_eru.c \
+../Source/Libraries/XMCLib/src/xmc1_flash.c \
+../Source/Libraries/XMCLib/src/xmc1_gpio.c \
+../Source/Libraries/XMCLib/src/xmc1_rtc.c \
+../Source/Libraries/XMCLib/src/xmc1_scu.c \
+../Source/Libraries/XMCLib/src/xmc_acmp.c \
+../Source/Libraries/XMCLib/src/xmc_bccu.c \
+../Source/Libraries/XMCLib/src/xmc_can.c \
+../Source/Libraries/XMCLib/src/xmc_ccu4.c \
+../Source/Libraries/XMCLib/src/xmc_ccu8.c \
+../Source/Libraries/XMCLib/src/xmc_common.c \
+../Source/Libraries/XMCLib/src/xmc_eru.c \
+../Source/Libraries/XMCLib/src/xmc_gpio.c \
+../Source/Libraries/XMCLib/src/xmc_i2c.c \
+../Source/Libraries/XMCLib/src/xmc_i2s.c \
+../Source/Libraries/XMCLib/src/xmc_ledts.c \
+../Source/Libraries/XMCLib/src/xmc_math.c \
+../Source/Libraries/XMCLib/src/xmc_pau.c \
+../Source/Libraries/XMCLib/src/xmc_posif.c \
+../Source/Libraries/XMCLib/src/xmc_prng.c \
+../Source/Libraries/XMCLib/src/xmc_rtc.c \
+../Source/Libraries/XMCLib/src/xmc_spi.c \
+../Source/Libraries/XMCLib/src/xmc_uart.c \
+../Source/Libraries/XMCLib/src/xmc_usic.c \
+../Source/Libraries/XMCLib/src/xmc_vadc.c \
+../Source/Libraries/XMCLib/src/xmc_wdt.c 
 
 OBJS += \
 ./Libraries/XMCLib/src/xmc1_eru.o \
@@ -85,7 +85,7 @@ C_DEPS += \
 
 
 # Each subdirectory must supply rules for building sources it contributes
-Libraries/XMCLib/src/%.o: ../Libraries/XMCLib/src/%.c
+Libraries/XMCLib/src/%.o: ../Source/Libraries/XMCLib/src/%.c
 	@echo 'Building file: $<'
 	@echo 'Invoking: ARM-GCC C Compiler'
 	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" -MMD -MT "$@" -DXMC1302_T038x0032 -I"$(PROJECT_LOC)/Libraries/XMCLib/inc" -I"$(PROJECT_LOC)/Libraries/CMSIS/Include" -I"$(PROJECT_LOC)/Libraries/CMSIS/Infineon/XMC1300_series/Include" -I"$(PROJECT_LOC)" -I"$(PROJECT_LOC)/Libraries" -O0 -ffunction-sections -fdata-sections -Wall -std=gnu99 -Wa,-adhlns="$@.lst" -pipe -c -fmessage-length=0 -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@:%.o=%.d) $@" -mcpu=cortex-m0 -mthumb -g -gdwarf-2 -o "$@" "$<" 

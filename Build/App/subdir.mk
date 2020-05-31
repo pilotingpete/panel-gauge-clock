@@ -1,7 +1,7 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../App/main.c \
-../App/app_scheduler.c
+../Source/App/main.c \
+../Source/App/app_scheduler.c
 
 OBJS += \
 ./App/main.o \
@@ -13,7 +13,7 @@ C_DEPS += \
 
 
 # Each subdirectory must supply rules for building sources it contributes
-App/%.o: ../App/%.c
+App/%.o: ../Source/App/%.c
 	@echo 'Building file: $<'
 	@echo 'Invoking: ARM-GCC C Compiler'
 	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" \

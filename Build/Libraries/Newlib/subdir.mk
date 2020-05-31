@@ -1,6 +1,6 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Libraries/Newlib/syscalls.c 
+../Source/Libraries/Newlib/syscalls.c 
 
 OBJS += \
 ./Libraries/Newlib/syscalls.o 
@@ -10,7 +10,7 @@ C_DEPS += \
 
 
 # Each subdirectory must supply rules for building sources it contributes
-Libraries/Newlib/%.o: ../Libraries/Newlib/%.c
+Libraries/Newlib/%.o: ../Source/Libraries/Newlib/%.c
 	@echo 'Building file: $<'
 	@echo 'Invoking: ARM-GCC C Compiler'
 	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" -MMD -MT "$@" -DXMC1302_T038x0032 \

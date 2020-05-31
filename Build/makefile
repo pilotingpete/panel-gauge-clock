@@ -39,17 +39,17 @@ LIST_FILES = $(addsuffix .o.lst, $(basename $(OBJS)))
 MAP_FILE = "$(PROJ_NAME).map"
 
 TOOLCHAIN_ROOT=/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major
-PROJECT_LOC=../
+PROJECT_LOC=../Source
 
 # All Target
 all: $(BUILD_FILE).elf secondary-outputs
 
 # Tool invocations
-$(BUILD_FILE).elf: $(OBJS) ../linker_script.ld $(USER_OBJS)
+$(BUILD_FILE).elf: $(OBJS) ./linker_script.ld $(USER_OBJS)
 	@echo 'Building target: $@'
 	@echo 'Invoking: ARM-GCC C Linker'
 	@echo " $(OBJS) " > objects.rsp
-	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" -T"../linker_script.ld" \
+	"$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc" -T"./linker_script.ld" \
 	-nostartfiles -Xlinker --gc-sections -specs=nano.specs -specs=nosys.specs \
 	-Wl,-Map,$(MAP_FILE) -mcpu=cortex-m0 -mthumb -g -gdwarf-2 -o \
 	"$(BUILD_FILE).elf" "@objects.rsp" $(USER_OBJS) $(LIBS)

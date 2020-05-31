@@ -7,7 +7,7 @@
 
 /* clang-format off */
 TASK_LIST__BEGIN
-    TASK_LIST__TASK( 1000, 0, Hld_GPIO_ToggleLED_0 )
+    TASK_LIST__TASK( 100, 0, Hld_GPIO_ToggleLED_0 )
 TASK_LIST__END
 /* clang-format on */
 

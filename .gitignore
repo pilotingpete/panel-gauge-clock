@@ -7,6 +7,10 @@
 # Prerequisites
 *.d
 
+# lists
+*.lst
+*.rsp
+
 # Object files
 *.o
 *.ko
