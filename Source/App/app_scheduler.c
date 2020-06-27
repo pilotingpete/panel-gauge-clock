@@ -5,34 +5,34 @@
 /* The task scheduler tick counter for running tasks. */
 static volatile uint32_t sys_tick = 0;
 
-void App_Scheduler_Init( void )
+void AppScheduler_Init( void )
 {
     /* Initialize SysTick and interrupt. */
     SysTick_Config( SystemCoreClock / TICKS_PER_SECOND );
 }
 
-void App_Scheduler_Run_Tasks( task_t *tasks )
+void AppScheduler_RunTasks( task_t *tasks )
 {
     uint8_t i = 0;
     while( tasks[ i ].func != NULL )
     {
         /* If enough time has passed since the last call, run the function again. */
-        if( ( App_Scheduler_Get_Sys_Tick() - tasks[ i ].prev_tick ) >= (uint32_t)tasks[ i ].dt )
+        if( ( AppScheduler_GetSysTick() - tasks[ i ].prev_tick ) >= (uint32_t)tasks[ i ].dt )
         {
             tasks[ i ].func();
-            tasks[ i ].prev_tick = App_Scheduler_Get_Sys_Tick();
+            tasks[ i ].prev_tick = AppScheduler_GetSysTick();
         }
 
         i++;
     }
 }
 
-void App_Scheduler_Bump_Sys_Tick( void )
+void AppScheduler_BumpSysTick( void )
 {
     ++sys_tick;
 }
 
-uint32_t App_Scheduler_Get_Sys_Tick( void )
+uint32_t AppScheduler_GetSysTick( void )
 {
     uint32_t check_tick;
 
@@ -47,5 +47,5 @@ uint32_t App_Scheduler_Get_Sys_Tick( void )
 /* ISR called at regular intervals and advances the scheduler tick counter. */
 void SysTick_Handler( void )
 {
-    App_Scheduler_Bump_Sys_Tick();
+    AppScheduler_BumpSysTick();
 }

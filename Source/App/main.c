@@ -1,19 +1,26 @@
 #include <xmc_common.h>
 
 #include "app_scheduler.h"
-#include "feat_gpio.h"
+#include "feat_led.h"
+#include "feat_rtc.h"
 #include "feat_wdt.h"
+#include "feat_uart.h"
+#include "feat_gauge_display.h"
 
 /* clang-format off */
 TASK_LIST__BEGIN
-    TASK_LIST__TASK( 150, 0, Feat_GPIO_ToggleLED_0 )
-    TASK_LIST__TASK( 1000, 0, Feat_WDT_Service )
+    TASK_LIST__TASK( 150, 0, FeatLED_ToggleLED0 )
+    TASK_LIST__TASK( 1000, 0, FeatWDT_Service )
+    TASK_LIST__TASK( 100, 0, FeatGaugeDisplay_Proc )
+    TASK_LIST__TASK( 1000, 0, FeatRTC_Proc )
 TASK_LIST__END
 /* clang-format on */
 
 int main( void )
 {
-    Feat_GPIO_Init();
+    FeatLED_Init();
+    FeatRTC_Init();
+    FeatGaugeDisplay_Init();
 
     #if 1
     //delay on boot
@@ -23,19 +30,20 @@ int main( void )
         {
             if(cnt % 100000 == 0 )
             {
-                Feat_GPIO_ToggleLED_0();
+                FeatLED_ToggleLED0();
             }
             
         }
     }
     #endif
 
-    Feat_WDT_Init();
-    App_Scheduler_Init();
+    FeatUART_Init();
+    FeatWDT_Init();
+    AppScheduler_Init();
 
     while( 1U )
     {
         /* Run all the tasks in tasks[] */
-        App_Scheduler_Run_Tasks( tasks );
+        AppScheduler_RunTasks( tasks );
     }
 }

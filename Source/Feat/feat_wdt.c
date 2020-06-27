@@ -1,7 +1,9 @@
 #include "feat_wdt.h"
 
+#include <xmc_wdt.h>
+
 /* clang-format off */
-const XMC_WDT_CONFIG_t WDT_config =
+const XMC_WDT_CONFIG_t WDT_cfg =
 {
     .window_lower_bound = 0u,       /**< Disable window mode. */
     .window_upper_bound = 100000u,  /**< Units? Empirically this works out to ~3s. */
@@ -10,13 +12,13 @@ const XMC_WDT_CONFIG_t WDT_config =
 };
 /* clang-format on */
 
-void Feat_WDT_Init( void )
+void FeatWDT_Init( void )
 {
-    XMC_WDT_Init( &WDT_config );
+    XMC_WDT_Init( &WDT_cfg );
     XMC_WDT_Start();
 }
 
-void Feat_WDT_Service( void )
+void FeatWDT_Service( void )
 {
     XMC_WDT_Service();
 }

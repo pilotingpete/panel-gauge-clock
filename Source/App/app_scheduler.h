@@ -22,7 +22,7 @@ typedef struct
 #define TASK_LIST__END { 0u, 0u, NULL } };
 /* clang-format on */
 
-void App_Scheduler_Init( void );
+void AppScheduler_Init( void );
 
 /** Run the scheduler task array.
  * The task array should have a NULL pointer reference for the function
@@ -31,17 +31,17 @@ void App_Scheduler_Init( void );
  *
  * \param[in] const task_t *tasks is a pointer to an array of tasks to run.
  */
-void App_Scheduler_Run_Tasks( task_t *tasks );
+void AppScheduler_RunTasks( task_t *tasks );
 
 /** Bump the sys tick timer. Basically, just put this function in a periodic
  * ISR function.
  */
-void App_Scheduler_Bump_Sys_Tick( void );
+void AppScheduler_BumpSysTick( void );
 
 /** Get the current value of the sys_tick counter.
  *
  * \return the 32-bit sys_tick counter value. 
 */
-uint32_t App_Scheduler_Get_Sys_Tick( void );
+uint32_t AppScheduler_GetSysTick( void );
 
 #endif
