@@ -1,9 +1,7 @@
-#include <xmc_gpio.h>
-#include <xmc_uart.h>
-
-
 #include "feat_uart.h"
 
+#include <xmc_gpio.h>
+#include <xmc_uart.h>
 
 #define TX_PIN P0_6
 #define RX_PIN P0_7
@@ -32,7 +30,7 @@ const XMC_GPIO_CONFIG_t RX_pin_cfg =
 
 /* clang-format on */
 
-void printLn( char* msg );
+void printLn( char *msg );
 
 void FeatUART_Init( void )
 {
@@ -52,19 +50,19 @@ void FeatUART_HelloWorld( void )
 {
     const uint8_t message[] = "Hello world!!\n";
 
-    printLn( &message[0] );
+    printLn( (char *)message );
 }
 
 void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss )
 {
     char message[ 50 ];
-    snprintf( message, sizeof( message ), "XMC RTC time is %02d:%02d:%02d", hh, mm, ss );
+    snprintf( message, sizeof( message ), "XMC RTC time is %02d:%02d:%02d\n", hh, mm, ss );
 
-    printLn( &message[0] );
+    printLn( (char *)message );
     
 }
 
-void printLn( char* msg )
+void printLn( char *msg )
 {
     uint8_t idx = 0;
     char out_char;
@@ -72,8 +70,8 @@ void printLn( char* msg )
     do
     {
         out_char = msg[ idx ];
-        
+
         XMC_UART_CH_Transmit( XMC_UART0_CH1, out_char );
 
-    } while ( out_char != 0xA && idx++ < 255u );
+    } while( out_char != 0xA && idx++ < 255u );
 }

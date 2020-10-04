@@ -51,6 +51,7 @@
 *.su
 *.idb
 *.pdb
+CoolTerm*
 
 # Kernel Module Compile Results
 *.mod*
