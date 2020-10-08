@@ -1791,10 +1791,6 @@ SWD HEADER
 Wire Notes Line
 	9350 9300 9350 10500
 Wire Notes Line
-	9350 10500 9600 10500
-Wire Notes Line
-	9600 10500 9600 10350
-Wire Notes Line
 	9350 9300 12300 9300
 Wire Notes Line
 	500  3500 11300 3500
@@ -2090,10 +2086,10 @@ F 3 "" H 9000 1550 50  0001 C CNN
 	1    0    0    -1  
 $EndComp
 $Comp
-L power:+3.3V #PWR?
+L power:+3.3V #PWR0102
 U 1 1 5FAED7CE
 P 1450 9200
-F 0 "#PWR?" H 1450 9050 50  0001 C CNN
+F 0 "#PWR0102" H 1450 9050 50  0001 C CNN
 F 1 "+3.3V" H 1465 9373 50  0000 C CNN
 F 2 "" H 1450 9200 50  0001 C CNN
 F 3 "" H 1450 9200 50  0001 C CNN
@@ -2103,4 +2099,48 @@ $EndComp
 Wire Wire Line
 	1450 9200 1450 9450
 Connection ~ 1450 9450
+$Comp
+L Mechanical:MountingHole H3
+U 1 1 5FBFEE98
+P 10900 10400
+F 0 "H3" H 11000 10446 50  0000 L CNN
+F 1 "MountingHole" H 11000 10355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.5mm" H 10900 10400 50  0001 C CNN
+F 3 "~" H 10900 10400 50  0001 C CNN
+	1    10900 10400
+	1    0    0    -1  
+$EndComp
+$Comp
+L Mechanical:MountingHole H4
+U 1 1 5FBFF818
+P 11600 10400
+F 0 "H4" H 11700 10446 50  0000 L CNN
+F 1 "MountingHole" H 11700 10355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.5mm" H 11600 10400 50  0001 C CNN
+F 3 "~" H 11600 10400 50  0001 C CNN
+	1    11600 10400
+	1    0    0    -1  
+$EndComp
+$Comp
+L Mechanical:MountingHole H2
+U 1 1 5FC1C894
+P 10200 10400
+F 0 "H2" H 10300 10446 50  0000 L CNN
+F 1 "MountingHole" H 10300 10355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.5mm" H 10200 10400 50  0001 C CNN
+F 3 "~" H 10200 10400 50  0001 C CNN
+	1    10200 10400
+	1    0    0    -1  
+$EndComp
+$Comp
+L Mechanical:MountingHole H1
+U 1 1 5FC65890
+P 9500 10400
+F 0 "H1" H 9600 10446 50  0000 L CNN
+F 1 "MountingHole" H 9600 10355 50  0000 L CNN
+F 2 "MountingHole:MountingHole_3.5mm" H 9500 10400 50  0001 C CNN
+F 3 "~" H 9500 10400 50  0001 C CNN
+	1    9500 10400
+	1    0    0    -1  
+$EndComp
 $EndSCHEMATC
