@@ -64,6 +64,8 @@ USIC 0 CH 1
 p0.6 -> ALT7 -> U0C1.DOUT0 -> TX
 p0.7 -> U0C1.DX0D -> RX
 
+8-n-1-n 115200
+
 USB Serial cable
 
 * Red cable: +5V
@@ -83,14 +85,37 @@ p0.15 -> SWDIO
 
 ## HW NOTES
 
-caps
-EMK107B7104KAHT
-EMK107B7105KAHT
-EMK107SD103KA-T
-JMK107BB7475KA-T
-EMF107B7224KAHT
-TMCJ0J106MTRF
+TODO:
 
-sw
-PTS810SJM250SMTRLFS
+* DONE, C7 Tantalum needs polarity on silkscreen
+* DONE, Use smaller silk text, 0.8h, 0.15s minimum
+* DONE, Do not use D, R, C, designators, do use U, ?
 
+* Improve usb layout tuned length
+
+* DONE, R3, R4 should be 3k3 for 600mv full scale.
+* DONE, D6, D7 led too bright. Use 0.5ma, 4k3 for 5v0, 910R for 3v3.
+* DONE, U1 +/- input pins reversed.
+* DONE, test point style and smaller
+
+* DONE, reduce pcb size
+* increase voltage on caps to 2-3x, 3x for tant.
+* ADA4891-2 ordered wrong package
+
+### General note
+
+* pre-wired board to wire connectors
+* lost one led
+* silkscreen and mask black/wht inverted
+* 5v0 supply: 5.056
+* 3v3 supply: 3.305
+
+Led back light
+Brass faceplate for HH, MM
+Battery backup
+AC freq timing?
+Pushbutton time setting
+Alarm?
+
+Picture of case
+Bakelight switch?

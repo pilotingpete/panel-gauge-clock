@@ -37,9 +37,9 @@
      borderopacity="1.0"
      inkscape:pageopacity="0.0"
      inkscape:pageshadow="2"
-     inkscape:zoom="1.701472"
-     inkscape:cx="318.90713"
-     inkscape:cy="217.14901"
+     inkscape:zoom="14.809324"
+     inkscape:cx="335.39788"
+     inkscape:cy="262.05033"
      inkscape:document-units="mm"
      inkscape:current-layer="layer1"
      inkscape:document-rotation="0"
@@ -57,7 +57,7 @@
         <dc:format>image/svg+xml</dc:format>
         <dc:type
            rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
-        <dc:title></dc:title>
+        <dc:title />
       </cc:Work>
     </rdf:RDF>
   </metadata>
@@ -207,5 +207,70 @@
        y="37.438457"
        inkscape:export-xdpi="1023.6246"
        inkscape:export-ydpi="1023.6246" />
+    <g
+       id="g1337-3-3"
+       transform="matrix(0.11290542,0,0,0.11290542,82.986577,65.598214)"
+       inkscape:export-xdpi="1299.0917"
+       inkscape:export-ydpi="1299.0917">
+      <ellipse
+         style="opacity:0.97;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.9;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path1077-7-9"
+         cx="19.700352"
+         cy="55.022888"
+         rx="9.2363701"
+         ry="9.38727" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="m 29.297788,54.876766 c 4.005715,0 4.005715,0 4.005715,0"
+         id="path1251-3-9"
+         inkscape:transform-center-x="5.4151338"
+         inkscape:transform-center-y="8.8528087" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="m 6.2236121,54.93901 c 4.0057149,0 4.0057149,0 4.0057149,0"
+         id="path1251-4-8-7"
+         inkscape:transform-center-x="5.4151338"
+         inkscape:transform-center-y="8.8528087" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.9;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="m 13.634079,59.311119 c 5.810303,-8.74422 5.810303,-8.74422 5.810303,-8.74422"
+         id="path1294-8-0" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.899999;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="M 19.530675,59.31112 C 25.340978,50.5669 25.340978,50.5669 25.340978,50.5669"
+         id="path1294-7-0-3" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.9;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="m 19.444382,50.566899 0.08629,8.74422"
+         id="path1313-0-9" />
+      <path
+         style="fill:none;stroke:#000000;stroke-width:0.899999;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         d="m 25.340978,50.5669 0.08629,8.74422"
+         id="path1313-6-7-8" />
+    </g>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:1.75485px;line-height:1.25;font-family:sans-serif;-inkscape-font-specification:'sans-serif, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;fill-opacity:1;stroke:none;stroke-width:0.054839"
+       x="91.657829"
+       y="68.752304"
+       id="text81-4-6"
+       inkscape:export-xdpi="1299.0917"
+       inkscape:export-ydpi="1299.0917"
+       transform="scale(0.94860476,1.0541798)"><tspan
+         sodipodi:role="line"
+         id="tspan87-9-5"
+         x="91.657829"
+         y="68.752304"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:1.75485px;font-family:'Malayalam MN';-inkscape-font-specification:'Malayalam MN';stroke-width:0.054839"
+         rotate="0 0 0 0 0 0 0 0 0 0 0">Pete Mills</tspan></text>
+    <rect
+       style="opacity:0.97;fill:none;fill-opacity:1;stroke:#000000;stroke-width:0.105012;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+       id="rect1400-7"
+       width="11.54857"
+       height="2.6992412"
+       x="83.321609"
+       y="70.450645"
+       inkscape:export-xdpi="1299.0917"
+       inkscape:export-ydpi="1299.0917" />
   </g>
 </svg>
