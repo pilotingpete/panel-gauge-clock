@@ -53,13 +53,17 @@ void FeatUART_HelloWorld( void )
     printLn( (char *)message );
 }
 
+void FeatUART_PrintMessage( char *msg )
+{
+    printLn( msg );
+}
+
 void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss )
 {
     char message[ 50 ];
     snprintf( message, sizeof( message ), "XMC RTC time is %02d:%02d:%02d\n", hh, mm, ss );
 
     printLn( (char *)message );
-    
 }
 
 void printLn( char *msg )

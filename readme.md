@@ -1,5 +1,11 @@
 # Panel Gauge Clock
 
+## Building and Installing
+
+From _./Build dir_ `make clean` and `make all` are available.
+
+On the XMC1300 boot kit dev board, you can use jflash lite to install the hex file.
+
 ## Hardware
 
 ### Current

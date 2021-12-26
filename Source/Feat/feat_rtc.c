@@ -25,11 +25,12 @@ void FeatRTC_Proc( void )
     XMC_RTC_TIME_t now;
     XMC_RTC_GetTime( &now );
 
-    static uint32_t old_min = 99;
+    static uint32_t old_sec = 99;
 
-    if( old_min != now.minutes )
+    if( old_sec != now.seconds )
     {
         FeatUART_PrintTime( now.hours, now.minutes, now.seconds );
-        old_min = now.minutes;
+
+        old_sec = now.seconds;
     }
 }

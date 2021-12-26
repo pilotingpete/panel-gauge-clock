@@ -1,4 +1,4 @@
-Port = wchusbserial14310
+Port = wchusbserial14430
 BaudRate = 115200
 DataBits = 8
 Parity = N
@@ -75,4 +75,4 @@ ShowConnectionTimer = true
 ShowRxTxByteCounts = true
 ResetStatisticsWhenPortOpens = true
 RefreshInterval = 100
-WindowPosition = 183,103,688,480
+WindowPosition = 10,106,688,480

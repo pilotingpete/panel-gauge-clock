@@ -1,15 +1,18 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
 ../Source/App/main.c \
-../Source/App/app_scheduler.c
+../Source/App/app_scheduler.c \
+../Source/App/app_nvm.c
 
 OBJS += \
 ./App/main.o \
-./App/app_scheduler.o
+./App/app_scheduler.o \
+./App/app_nvm.o
 
 C_DEPS += \
 ./App/main.d \
-./App/app_scheduler.d
+./App/app_scheduler.d \
+./App/app_nvm.d
 
 
 # Each subdirectory must supply rules for building sources it contributes

@@ -1,12 +1,14 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
 ../Source/Feat/feat_led.c \
+../Source/Feat/feat_nvm.c \
 ../Source/Feat/feat_wdt.c \
 ../Source/Feat/feat_rtc.c \
 ../Source/Feat/feat_uart.c \
 ../Source/Feat/feat_gauge_display.c
 
 OBJS += \
+./Feat/feat_nvm.o \
 ./Feat/feat_led.o \
 ./Feat/feat_wdt.o \
 ./Feat/feat_rtc.o \
@@ -14,6 +16,7 @@ OBJS += \
 ./Feat/feat_gauge_display.o
 
 C_DEPS += \
+.Feat/feat_nvm.d \
 .Feat/feat_led.d \
 .Feat/feat_wdt.d \
 .Feat/feat_rtc.d \

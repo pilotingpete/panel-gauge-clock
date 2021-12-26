@@ -3,6 +3,7 @@
 #include <xmc_scu.h>
 
 #include "feat_led.h"
+#include "feat_nvm.h"
 
 #define CHEN_MSK ( 0x10 | 0x20 ) /* Enable Mask for CH 4 and 5. */
 
