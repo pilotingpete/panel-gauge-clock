@@ -10,22 +10,38 @@
 
 /* clang-format off */
 TASK_LIST__BEGIN
-    TASK_LIST__TASK( 2000, 0, FeatLED_ToggleLED0 )
+    TASK_LIST__TASK( 200, 0, FeatLED_ToggleLED0 )
     TASK_LIST__TASK( 1000, 0, FeatWDT_Service )
     TASK_LIST__TASK( 100, 0, FeatGaugeDisplay_Proc )
     TASK_LIST__TASK( 1000, 0, FeatRTC_Proc )
 TASK_LIST__END
 /* clang-format on */
 
+static void delay( uint32_t cycles )
+{
+    while( cycles > 0U )
+    {
+        __NOP();
+        cycles--;
+    }
+}
+
 int main( void )
 {
     FeatUART_Init();
-    FeatNvm_Init();
     FeatLED_Init();
+
+    for( uint32_t i = 0; i < 10; i++ )
+    {
+        FeatLED_ToggleLED0();
+        delay(1000000);
+    }
+
+    FeatNvm_Init();
     FeatRTC_Init();
     FeatGaugeDisplay_Init();
     FeatWDT_Init();
-
+    
     AppScheduler_Init();
 
     while( 1U )

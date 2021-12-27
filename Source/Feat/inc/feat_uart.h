@@ -6,6 +6,8 @@
 
 void FeatUART_Init( void );
 
+void FeatUART_PrintLine( char *msg );
+
 void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss );
 
 void FeatUART_PrintMessage( char* msg );

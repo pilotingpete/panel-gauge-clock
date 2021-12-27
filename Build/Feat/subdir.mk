@@ -5,7 +5,8 @@ C_SRCS += \
 ../Source/Feat/feat_wdt.c \
 ../Source/Feat/feat_rtc.c \
 ../Source/Feat/feat_uart.c \
-../Source/Feat/feat_gauge_display.c
+../Source/Feat/feat_gauge_display.c \
+../Source/Feat/feat_logger.c
 
 OBJS += \
 ./Feat/feat_nvm.o \
@@ -13,7 +14,8 @@ OBJS += \
 ./Feat/feat_wdt.o \
 ./Feat/feat_rtc.o \
 ./Feat/feat_uart.o \
-./Feat/feat_gauge_display.o
+./Feat/feat_gauge_display.o \
+./Feat/feat_logger.o
 
 C_DEPS += \
 .Feat/feat_nvm.d \
@@ -21,7 +23,8 @@ C_DEPS += \
 .Feat/feat_wdt.d \
 .Feat/feat_rtc.d \
 .Feat/feat_uart.d \
-.Feat/feat_feat_gauge_display.d
+.Feat/feat_feat_gauge_display.d \
+.Feat/feat_feat_logger.d
 
 
 

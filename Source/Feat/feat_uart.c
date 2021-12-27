@@ -30,8 +30,6 @@ const XMC_GPIO_CONFIG_t RX_pin_cfg =
 
 /* clang-format on */
 
-void printLn( char *msg );
-
 void FeatUART_Init( void )
 {
     /* Configure pins. */
@@ -50,12 +48,12 @@ void FeatUART_HelloWorld( void )
 {
     const uint8_t message[] = "Hello world!!\n";
 
-    printLn( (char *)message );
+    FeatUART_PrintLine( (char *)message );
 }
 
 void FeatUART_PrintMessage( char *msg )
 {
-    printLn( msg );
+    FeatUART_PrintLine( msg );
 }
 
 void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss )
@@ -63,10 +61,10 @@ void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss )
     char message[ 50 ];
     snprintf( message, sizeof( message ), "XMC RTC time is %02d:%02d:%02d\n", hh, mm, ss );
 
-    printLn( (char *)message );
+    FeatUART_PrintLine( (char *)message );
 }
 
-void printLn( char *msg )
+void FeatUART_PrintLine( char *msg )
 {
     uint8_t idx = 0;
     char out_char;
