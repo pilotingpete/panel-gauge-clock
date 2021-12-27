@@ -1,7 +1,6 @@
 #include "feat_rtc.h"
 #include "feat_logger.h"
 
-//#include "feat_uart.h"
 #include "xmc_rtc.h"
 
 /* clang-format off */
@@ -30,8 +29,7 @@ void FeatRTC_Proc( void )
 
     if( old_sec != now.seconds )
     {
-        //FeatUART_PrintTime( now.hours, now.minutes, now.seconds );
-        //LOG( FEAT_LOGGER_LEVEL__INFO, "The time is %02d:%02d:%02d.", now.hours, now.minutes, now.seconds );
+        LOG( FEAT_LOGGER_LEVEL__INFO, "The time is %02d:%02d:%02d.", now.hours, now.minutes, now.seconds );
 
         old_sec = now.seconds;
     }

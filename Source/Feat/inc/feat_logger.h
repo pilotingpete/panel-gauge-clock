@@ -1,8 +1,6 @@
 #ifndef FEAT_LOGGER_H
 #define FEAT_LOGGER_H
 
-//#include <stdio.h>
-//#include "types.h"
 #include "feat_uart.h"
 
 typedef enum
@@ -32,7 +30,7 @@ extern FeatLogger_level Logger_Threshold;
     {                                                                                                                                        \
         if( ( _level_ ) <= Logger_Threshold )                                                                                                \
         {                                                                                                                                    \
-            char message[ 128 ];                                                                                                              \
+            char message[ 128 ];                                                                                                             \
             snprintf( message, sizeof( message ), "%s\t%s:%d\t" _msg_ "\n", Logger_Level_Names[ _level_ ], __FUNCTION__, __LINE__, ##args ); \
             FeatUART_PrintLine( (char*)message );                                                                                            \
         }                                                                                                                                    \

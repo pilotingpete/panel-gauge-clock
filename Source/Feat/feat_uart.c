@@ -44,26 +44,6 @@ void FeatUART_Init( void )
     XMC_UART_CH_Start( XMC_UART0_CH1 );
 }
 
-void FeatUART_HelloWorld( void )
-{
-    const uint8_t message[] = "Hello world!!\n";
-
-    FeatUART_PrintLine( (char *)message );
-}
-
-void FeatUART_PrintMessage( char *msg )
-{
-    FeatUART_PrintLine( msg );
-}
-
-void FeatUART_PrintTime( uint8_t hh, uint8_t mm, uint8_t ss )
-{
-    char message[ 50 ];
-    snprintf( message, sizeof( message ), "XMC RTC time is %02d:%02d:%02d\n", hh, mm, ss );
-
-    FeatUART_PrintLine( (char *)message );
-}
-
 void FeatUART_PrintLine( char *msg )
 {
     uint8_t idx = 0;
