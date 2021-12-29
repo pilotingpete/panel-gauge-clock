@@ -17,9 +17,10 @@ void AppScheduler_RunTasks( task_t *tasks )
     while( tasks[ i ].func != NULL )
     {
         /* If enough time has passed since the last call, run the function again. */
-        if( ( AppScheduler_GetSysTick() - tasks[ i ].prev_tick ) >= (uint32_t)tasks[ i ].dt )
+        const uint16_t dt_ms = AppScheduler_GetSysTick() - tasks[ i ].prev_tick;
+        if( dt_ms >= (uint32_t)tasks[ i ].dt )
         {
-            tasks[ i ].func();
+            tasks[ i ].func( dt_ms );
             tasks[ i ].prev_tick = AppScheduler_GetSysTick();
         }
 

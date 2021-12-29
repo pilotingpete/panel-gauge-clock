@@ -2,6 +2,8 @@
 
 #include "app_scheduler.h"
 #include "feat_gauge_display.h"
+#include "feat_pushbutton.h"
+#include "feat_logger.h"
 #include "feat_led.h"
 #include "feat_nvm.h"
 #include "feat_rtc.h"
@@ -10,6 +12,7 @@
 
 /* clang-format off */
 TASK_LIST__BEGIN
+    TASK_LIST__TASK( 5, 0, FeatPushbutton_Proc )
     TASK_LIST__TASK( 200, 0, FeatLED_ToggleLED0 )
     TASK_LIST__TASK( 1000, 0, FeatWDT_Service )
     TASK_LIST__TASK( 100, 0, FeatGaugeDisplay_Proc )
@@ -33,8 +36,9 @@ int main( void )
 
     for( uint32_t i = 0; i < 10; i++ )
     {
-        FeatLED_ToggleLED0();
+        FeatLED_ToggleLED0(0u);
         delay(1000000);
+        LOG( FEAT_LOGGER_LEVEL__DEBUG, "Initialization delay for %d seconds.", i );
     }
 
     FeatNvm_Init();

@@ -62,7 +62,7 @@ void FeatGaugeDisplay_Init( void )
     XMC_GPIO_Init( MINUTES_PIN, &dac_output_cfg );
 }
 
-void FeatGaugeDisplay_Proc( void )
+void FeatGaugeDisplay_Proc( uint16_t dt_ms )
 {
     static int16_t count = 0;
     static bool count_up = true;

@@ -18,7 +18,7 @@ void FeatWDT_Init( void )
     XMC_WDT_Start();
 }
 
-void FeatWDT_Service( void )
+void FeatWDT_Service( uint16_t dt_ms )
 {
     XMC_WDT_Service();
 }

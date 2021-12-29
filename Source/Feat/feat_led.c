@@ -1,7 +1,5 @@
 #include "feat_led.h"
 
-#include <xmc_gpio.h>
-
 #define LED0 P0_0
 
 /* Port pins output mode configuration */
@@ -18,7 +16,7 @@ void FeatLED_Init( void )
     XMC_GPIO_Init( LED0, &LED_pin_cfg );
 }
 
-void FeatLED_ToggleLED0( void )
+void FeatLED_ToggleLED0( uint16_t dt_ms )
 {
     XMC_GPIO_ToggleOutput( LED0 );
 }

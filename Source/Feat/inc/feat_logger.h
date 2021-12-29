@@ -2,6 +2,7 @@
 #define FEAT_LOGGER_H
 
 #include "feat_uart.h"
+#include <stdio.h>
 
 typedef enum
 {

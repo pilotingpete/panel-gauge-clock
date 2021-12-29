@@ -3,6 +3,6 @@
 
 void FeatGaugeDisplay_Init( void );
 
-void FeatGaugeDisplay_Proc( void );
+void FeatGaugeDisplay_Proc( uint16_t dt_ms );
 
 #endif

@@ -9,9 +9,9 @@
 
 typedef struct
 {
-    uint16_t dt;             //*< Timer interval to run task */
-    uint32_t prev_tick;      //*< Last run tick time. */
-    void ( *func )( void );  //*< Function pointer for the task to run. */
+    uint16_t dt;                 //*< Timer interval to run task */
+    uint32_t prev_tick;          //*< Last run tick time. */
+    void ( *func )( uint16_t );  //*< Function pointer for the task to run. */
 } task_t;
 
 /* clang-format off */
@@ -40,8 +40,8 @@ void AppScheduler_BumpSysTick( void );
 
 /** Get the current value of the sys_tick counter.
  *
- * \return the 32-bit sys_tick counter value. 
-*/
+ * \return the 32-bit sys_tick counter value.
+ */
 uint32_t AppScheduler_GetSysTick( void );
 
 #endif

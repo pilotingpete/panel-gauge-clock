@@ -20,7 +20,7 @@ void FeatRTC_Init( void )
     XMC_RTC_Start();
 }
 
-void FeatRTC_Proc( void )
+void FeatRTC_Proc( uint16_t dt_ms )
 {
     XMC_RTC_TIME_t now;
     XMC_RTC_GetTime( &now );
