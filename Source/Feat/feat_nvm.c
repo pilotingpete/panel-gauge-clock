@@ -1,7 +1,7 @@
 #include "feat_nvm.h"
 
 #include <stdio.h>
-#include <string.h>  // memcpy
+#include <string.h>
 #include <xmc_flash.h>
 
 #include "feat_logger.h"
@@ -10,18 +10,19 @@
 #define NVM_PAGE_SIZE XMC_FLASH_BYTES_PER_PAGE
 /* Flash location of NVM pages. */
 #define NVM_PAGE_ADDR__PRIMARY ( 0x10010000u )
-#define NVM_PAGE_ADDR__BACKUP ( 0x10010100u )
+#define NVM_PAGE_ADDR__SECONDARY ( 0x10010100u )
 
 /* NVM data structure - All NVM data to be stored. */
 struct nvm_data
 {
-    uint32_t hour_display_ul; /**< Hours display upper limit */
-
-    uint8_t var;
+    uint16_t hh_max_counts; /**< Hours display upper limit */
+    uint16_t hh_min_counts; /**< Hours display lower limit */
+    uint16_t mm_max_counts; /**< Minutes display upper limit */
+    uint16_t mm_min_counts; /**< Minutes display lower limit */
 
     /* Pad out the struct to page size. Reserve an extra 2 bytes for crc-16. */
     /* E.g, Qty 3 uint32_t NVM var + uint16_t crc = 14 bytes. Padding would be 256 - 14 = 232.  */
-    uint8_t _reserved[ 246 ];
+    uint8_t _reserved[ 241 ];
 
 } __attribute__( ( packed, aligned( sizeof( uint32_t ) ) ) )
 
@@ -30,9 +31,10 @@ nvm_init = {
      * in case of corruption or first time install.
      */
 
-    .hour_display_ul = 0xa,
-
-    .var = 0x55,
+    .hh_max_counts = 3000u,
+    .hh_min_counts = 200u,
+    .mm_max_counts = 3000u,
+    .mm_min_counts = 200u,
 
     /* Zero out the reserved data space. */
     ._reserved = { 0 } };
@@ -55,73 +57,41 @@ _Static_assert( ( ( (uint32_t)&nvm ) & 3 ) == 0u, "NVM is misaligned." );
 
 /* Local Prototypes */
 bool _test_crc( void );
-void nvm_commit( void );
 uint16_t update_crc( void );
 bool verify_crc( void *const address );
-void erase_page( uint32_t const address );
-void write_page( uint32_t const address, const uint32_t *const data );
+void write_page( uint32_t const address, const uint32_t *const data, bool force_write );
 static uint16_t crc_calc( const uint8_t *data_addr, const uint16_t data_bytes, const uint16_t seed );
 
 void FeatNvm_Init( void )
 {
-
     /* Verify page checksums. */
-    bool primary_page_ok = verify_crc( (void *const)NVM_PAGE_ADDR__PRIMARY );
-    bool backup_page_ok = verify_crc( (void *const)NVM_PAGE_ADDR__BACKUP );
+    const bool primary_ok = verify_crc( (void *const)NVM_PAGE_ADDR__PRIMARY );
+    const bool secondary_ok = verify_crc( (void *const)NVM_PAGE_ADDR__SECONDARY );
+    const bool pages_match = memcmp( (void *)NVM_PAGE_ADDR__PRIMARY, (void *)NVM_PAGE_ADDR__SECONDARY, sizeof( NVM_data ) ) == 0;
 
-    if( primary_page_ok && backup_page_ok )
-    { /* CRC's are correct for respective pages, now verify backup page is identical to primary page. */
-        backup_page_ok = ( memcmp( (void *)NVM_PAGE_ADDR__PRIMARY, (void *)NVM_PAGE_ADDR__BACKUP, sizeof( NVM_data ) ) == 0 );
-    }
-
-    if( primary_page_ok && backup_page_ok )
-    { /* Both pages are OK and identical, use primary page. */
+    if( primary_ok && secondary_ok && pages_match )
+    { /* Both pages are OK and identical */
+        LOG( FEAT_LOGGER_LEVEL__INFO, "NVM primary and secondary pages OK - using primary page." );
         memcpy( &nvm, (void *)NVM_PAGE_ADDR__PRIMARY, sizeof( nvm ) );
-        LOG( FEAT_LOGGER_LEVEL__INFO, "NVM primary and backup pages OK - using primary page." );
     }
-    else if( primary_page_ok )
-    { /* Only primary page is OK. */
-
-        /* Use primary page. */
+    else if( primary_ok )
+    { /* Only primary page is OK, or the pages dont match. */
+        LOG( FEAT_LOGGER_LEVEL__WARNING, "NVM secondary page issue - using primary page, writing secondary." );
         memcpy( &nvm, (void *)NVM_PAGE_ADDR__PRIMARY, sizeof( nvm ) );
-
-        /* Write backup page. */
-        write_page( NVM_PAGE_ADDR__BACKUP, (uint32_t *)(void *)&nvm );
-
-        LOG( FEAT_LOGGER_LEVEL__WARNING, "NVM backup page error - using primary page." );
+        write_page( NVM_PAGE_ADDR__SECONDARY, (uint32_t *)(void *)&nvm, true );
     }
-    else if( backup_page_ok )
-    { /* Only backup page is OK. */
-
-        /* Use backup page. */
-        memcpy( &nvm, (void *)NVM_PAGE_ADDR__BACKUP, sizeof( nvm ) );
-
-        /* Write primary page. */
-        write_page( NVM_PAGE_ADDR__PRIMARY, (uint32_t *)(void *)&nvm );
-
-        LOG( FEAT_LOGGER_LEVEL__WARNING, "NVM primary page error - using backup page." );
+    else if( secondary_ok )
+    { /* Only secondary page is OK, or the pages dont match. */
+        LOG( FEAT_LOGGER_LEVEL__WARNING, "NVM primary page issue - using secondary page, writing primary" );
+        memcpy( &nvm, (void *)NVM_PAGE_ADDR__SECONDARY, sizeof( nvm ) );
+        write_page( NVM_PAGE_ADDR__PRIMARY, (uint32_t *)(void *)&nvm, true );
     }
     else
     { /* Both pages are bad. */
-
-        /* Use default values. */
+        LOG( FEAT_LOGGER_LEVEL__ERROR, "NVM primary and secondary page errors - setting default values." );
         memcpy( NVM_data, &nvm_init, sizeof( *NVM_data ) );
-
-        /* Store values. */
-        nvm_commit();
-
-        LOG( FEAT_LOGGER_LEVEL__ERROR, "Primary and backup NVM page error - setting default values." );
+        FeatNvm_Commit();
     }
-}
-
-void nvm_commit( void )
-{
-    /* Calculate the RAM data CRC and set the CRC in the RAM NVM page. */
-    (void)update_crc();
-
-    /* Write pages to flash. */
-    write_page( NVM_PAGE_ADDR__PRIMARY, (uint32_t *)(void *)&nvm );
-    write_page( NVM_PAGE_ADDR__BACKUP, (uint32_t *)(void *)&nvm );
 }
 
 /**
@@ -176,10 +146,9 @@ bool _test_crc( void )
 bool verify_crc( void *const address )
 {
     struct nvm_page *page = (struct nvm_page *)address;
-    const uint16_t crc_calculated = crc_calc( (uint8_t *)&page->data, sizeof( page->data ), 0 );
-    LOG( FEAT_LOGGER_LEVEL__DEBUG, "CRC is %x at address %p.", crc_calculated, address );
-    
-    return ( page->crc == crc_calculated );
+    const uint16_t crc = crc_calc( (uint8_t *)&page->data, sizeof( page->data ), 0 );
+
+    return ( page->crc == crc && crc != 0 );
 }
 
 uint16_t update_crc( void )
@@ -190,28 +159,52 @@ uint16_t update_crc( void )
     return crc_val;
 }
 
-void write_page( uint32_t const address, const uint32_t *const data )
+void FeatNvm_Commit( void )
 {
-    LOG( FEAT_LOGGER_LEVEL__DEBUG, "Clearing flash status." );
-    XMC_FLASH_ClearStatus();
+    /* Calculate the RAM data CRC and set the CRC in the RAM NVM page. */
+    (void)update_crc();
 
-    LOG( FEAT_LOGGER_LEVEL__DEBUG, "Programming flash." );
-    // todo - only program flash if different to RAM
-    XMC_FLASH_ProgramPage( (uint32_t *)address, (uint32_t *)data );
+    /* Write pages to flash. */
+    write_page( NVM_PAGE_ADDR__PRIMARY, (uint32_t *)(void *)&nvm, false );
+    write_page( NVM_PAGE_ADDR__SECONDARY, (uint32_t *)(void *)&nvm, false );
+}
 
-    while( XMC_FLASH_IsBusy() == true ){}
+void write_page( uint32_t const address, const uint32_t *const data, bool force_write )
+{
+    const bool nvm_out_of_date = ( memcmp( (void *const)address, &nvm, sizeof( nvm ) ) != 0 );
 
-    if( XMC_FLASH_GetStatus() !=  XMC_FLASH_STATUS_OK )
+    if( force_write || nvm_out_of_date )
     {
-        LOG( FEAT_LOGGER_LEVEL__ERROR, "Error writing NVM data to flash." );
+        LOG( FEAT_LOGGER_LEVEL__DEBUG, "Clearing flash status." );
+        XMC_FLASH_ClearStatus();
+
+        LOG( FEAT_LOGGER_LEVEL__DEBUG, "Programming flash at %p.", (void *const)address );
+        XMC_FLASH_ProgramPage( (uint32_t *)address, (uint32_t *)data );
+
+        while( XMC_FLASH_IsBusy() == true )
+        {
+        }
+
+        if( XMC_FLASH_GetStatus() != XMC_FLASH_STATUS_OK )
+        {
+            LOG( FEAT_LOGGER_LEVEL__ERROR, "Error writing NVM data to flash." );
+        }
+        else
+        {
+            LOG( FEAT_LOGGER_LEVEL__DEBUG, "NVM flash complete." );
+        }
     }
     else
     {
-        LOG( FEAT_LOGGER_LEVEL__DEBUG, "NVM flash complete." );
+        LOG( FEAT_LOGGER_LEVEL__INFO, "Flash NVM data at %p already up to date - skipping page write.", (void *const)address );
     }
 }
 
-void erase_page( uint32_t const address )
-{
-    XMC_FLASH_ErasePages( (uint32_t *)address, 1U );
-}
+uint16_t FeatNvm_GetMaxCountHours() { return NVM_data->hh_max_counts; }
+void FeatNvm_SetMaxCountHours( uint16_t counts ) { NVM_data->hh_max_counts = counts; }
+uint16_t FeatNvm_GetMinCountHours() { return NVM_data->hh_min_counts; }
+void FeatNvm_SetMinCountHours( uint16_t counts ) { NVM_data->hh_min_counts = counts; }
+uint16_t FeatNvm_GetMaxCountMinutes() { return NVM_data->mm_max_counts; }
+void FeatNvm_SetMaxCountMinutes( uint16_t counts ) { NVM_data->mm_max_counts = counts; }
+uint16_t FeatNvm_GetMinCountMinutes() { return NVM_data->mm_min_counts; }
+void FeatNvm_SetMinCountMinutes( uint16_t counts ) { NVM_data->mm_min_counts = counts; }

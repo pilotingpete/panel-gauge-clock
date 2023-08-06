@@ -1,6 +1,6 @@
 #include "feat_rtc.h"
-#include "feat_logger.h"
 
+#include "feat_logger.h"
 #include "xmc_rtc.h"
 
 /* clang-format off */
@@ -30,7 +30,57 @@ void FeatRTC_Proc( uint16_t dt_ms )
     if( old_sec != now.seconds )
     {
         LOG( FEAT_LOGGER_LEVEL__INFO, "The time is %02d:%02d:%02d.", now.hours, now.minutes, now.seconds );
-
         old_sec = now.seconds;
     }
+}
+
+void FeatRTC_GetTime( feat_rtc_disp_time_t* const time )
+{
+    XMC_RTC_TIME_t now;
+    XMC_RTC_GetTime( &now );
+
+    time->hours = (uint8_t)now.hours;
+    time->minutes = (uint8_t)now.minutes;
+}
+
+void FeatRTC_SetTime( uint8_t hh, uint8_t mm )
+{
+    XMC_RTC_TIME_t time;
+    time.hours = hh;
+    time.minutes = mm;
+
+    XMC_RTC_SetTime( &time );
+}
+
+void FeatRtc_AdjustTime( int16_t adjust_minutes )
+{
+#define MINUTES_IN_DAY ( 1440 )
+
+    /* Get the current RTC time. */
+    XMC_RTC_TIME_t now;
+    XMC_RTC_GetTime( &now );
+
+    /* The total minutes elapsed today. */
+    uint16_t day_minutes = ( now.hours * 60 ) + now.minutes;
+
+    /* Adjust the minutes +/- */
+    day_minutes += adjust_minutes;
+
+    /* Wrap around minutes if needed. */
+    if( day_minutes >= MINUTES_IN_DAY )
+    {
+        day_minutes = 0u;
+    }
+    else if( day_minutes < 1 )
+    {
+        day_minutes = MINUTES_IN_DAY - 10;
+    }
+
+    /* Convert the adjusted minutes of the day back to hours and minutes. */
+    XMC_RTC_TIME_t time;
+    time.hours = day_minutes / 60u;
+    time.minutes = day_minutes % 60u;
+
+    /* Update the RTC time. */
+    XMC_RTC_SetTime( &time );
 }

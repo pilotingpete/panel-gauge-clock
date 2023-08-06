@@ -2,17 +2,17 @@
 C_SRCS += \
 ../Source/App/main.c \
 ../Source/App/app_scheduler.c \
-../Source/App/app_nvm.c
+../Source/App/app_mode.c
 
 OBJS += \
 ./App/main.o \
 ./App/app_scheduler.o \
-./App/app_nvm.o
+./App/app_mode.o
 
 C_DEPS += \
 ./App/main.d \
 ./App/app_scheduler.d \
-./App/app_nvm.d
+./App/app_mode.d
 
 
 # Each subdirectory must supply rules for building sources it contributes

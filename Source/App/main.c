@@ -1,6 +1,7 @@
 #include <xmc_common.h>
 
 #include "app_scheduler.h"
+#include "app_mode.h"
 #include "feat_gauge_display.h"
 #include "feat_pushbutton.h"
 #include "feat_logger.h"
@@ -13,7 +14,8 @@
 /* clang-format off */
 TASK_LIST__BEGIN
     TASK_LIST__TASK( 5, 0, FeatPushbutton_Proc )
-    TASK_LIST__TASK( 200, 0, FeatLED_ToggleLED0 )
+    TASK_LIST__TASK( 20, 0, AppMode_Proc )
+    TASK_LIST__TASK( 1500, 0, FeatLED_BlipLED0 )
     TASK_LIST__TASK( 1000, 0, FeatWDT_Service )
     TASK_LIST__TASK( 100, 0, FeatGaugeDisplay_Proc )
     TASK_LIST__TASK( 1000, 0, FeatRTC_Proc )
@@ -38,15 +40,17 @@ int main( void )
     {
         FeatLED_ToggleLED0(0u);
         delay(1000000);
-        LOG( FEAT_LOGGER_LEVEL__DEBUG, "Initialization delay for %d seconds.", i );
+        LOG( FEAT_LOGGER_LEVEL__DEBUG, "Initialization delay for %li.", 10 - i );
     }
 
     FeatNvm_Init();
     FeatRTC_Init();
+    FeatPushbutton_Init();
     FeatGaugeDisplay_Init();
     FeatWDT_Init();
     
     AppScheduler_Init();
+    AppMode_Init();
 
     while( 1U )
     {

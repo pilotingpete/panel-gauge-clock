@@ -21,6 +21,27 @@ typedef enum
 
 void FeatPushbutton_Init( void );
 
+/**
+ * Poll all system pushbuttons and update their status.
+ * 
+ * @param dt_ms milliseconds elapsed since last call.
+ */
 void FeatPushbutton_Proc( uint16_t dt_ms );
+
+/**
+ * Get the polled status of a pushbutton.
+ * 
+ * @param pb_name the pushbutton to query.
+ * @return pushbutton logical status.
+ */
+feat_pushbutton_status_t FeatPushbutton_GetStatus( feat_pushbutton_name_t pb_name );
+
+/**
+ * Get the instantaneous status of a pushbutton.
+ * 
+ * @param pb_name the pushbutton to query.
+ * @return pushbutton logical status.
+ */
+feat_pushbutton_status_t FeatPushbutton_GetStatusNow( feat_pushbutton_name_t pb_name );
 
 #endif
