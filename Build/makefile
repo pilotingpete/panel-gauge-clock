@@ -38,7 +38,7 @@ $(BUILD_FILE).siz \
 LIST_FILES = $(addsuffix .o.lst, $(basename $(OBJS))) 
 MAP_FILE = "$(PROJ_NAME).map"
 
-TOOLCHAIN_ROOT=/usr/local/Caskroom/gcc-arm-embedded/9-2019-q4-major/gcc-arm-none-eabi-9-2019-q4-major
+TOOLCHAIN_ROOT=
 PROJECT_LOC=../Source
 
 # All Target
