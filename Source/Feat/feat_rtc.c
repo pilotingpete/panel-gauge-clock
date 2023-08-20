@@ -41,6 +41,7 @@ void FeatRTC_GetTime( feat_rtc_disp_time_t* const time )
 
     time->hours = (uint8_t)now.hours;
     time->minutes = (uint8_t)now.minutes;
+    time->seconds = (uint8_t)now.seconds;
 }
 
 void FeatRTC_SetTime( uint8_t hh, uint8_t mm )

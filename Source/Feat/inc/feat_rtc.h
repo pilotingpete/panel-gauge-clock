@@ -7,6 +7,7 @@ typedef struct
 {
     uint8_t hours;
     uint8_t minutes;
+    uint8_t seconds;
 } feat_rtc_disp_time_t;
 
 void FeatRTC_Init( void );

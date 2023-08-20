@@ -177,21 +177,24 @@ void update_display( void )
     feat_rtc_disp_time_t now;
     FeatRTC_GetTime( &now );
 
-    const uint8_t hh_max_time = 23u;
+    const uint8_t hh_max_time = 11u;    /* Set to 11 for 12 hour mode. Set to 23 for 24-hour mode.*/
     const uint8_t hh_min_time = 0u;
     const uint8_t mm_max_time = 59u;
     const uint8_t mm_min_time = 0u;
 
-    /* Hours move smoothly throught the full display. */
+    /* Calculate Hours into display counts. */
     const uint16_t hour_count = linear_interp( now.hours, hh_min_time, hh_max_time, hh_max_counts, hh_min_counts );
+    /* Calculate the fractional part of an hour to add to the hours display count. */
     const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, ( ( hh_max_counts - hh_min_counts ) / 24 ), 0 );
 
-    /* Minutes "tick" as seconds roll over. */
+    /* Calculate minutes into display counts.*/
     const uint16_t minute_count = linear_interp( now.minutes, mm_min_time, mm_max_time, mm_min_counts, mm_max_counts );
+    /* Calculate the fractional part of a minute to add to the minutes display count. */
+    const uint16_t sec_of_min_count = linear_interp( now.seconds, 0, 60, ( ( mm_max_counts - mm_min_counts ) / 60 ), 0 );
 
     /* Set new channel intensity values. */
     XMC_BCCU_CH_SetTargetIntensity( HOURS_CH, hour_count + min_of_hour_count );
-    XMC_BCCU_CH_SetTargetIntensity( MINUTES_CH, minute_count );
+    XMC_BCCU_CH_SetTargetIntensity( MINUTES_CH, minute_count + sec_of_min_count );
 
     /* Transition all BCCU channels to their new intensity values. */
     XMC_BCCU_ConcurrentStartLinearWalk( BCCU0, CHEN_MSK );
