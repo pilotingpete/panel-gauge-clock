@@ -191,7 +191,7 @@ void update_display( void )
     /* Calculate minutes into display counts.*/
     const uint16_t minute_count = linear_interp( now.minutes, mm_min_time, mm_max_time, mm_min_counts, mm_max_counts );
     /* Calculate the fractional part of a minute to add to the minutes display count. */
-    const uint16_t sec_of_min_count = linear_interp( now.seconds, 0, 60, ( ( mm_max_counts - mm_min_counts ) / 60 ), 0 );
+    const uint16_t sec_of_min_count = linear_interp( now.seconds, 0, 60, 0, ( ( mm_max_counts - mm_min_counts ) / 60 ) );
     //LOG( FEAT_LOGGER_LEVEL__DEBUG, "now.minutes = %d, mm_min_time = %d, mm_max_time = %d, mm_max_counts = %d, mm_min_counts = %d", now.minutes, mm_min_time, mm_max_time, mm_max_counts, mm_min_counts );
 
 
