@@ -177,20 +177,23 @@ void update_display( void )
     feat_rtc_disp_time_t now;
     FeatRTC_GetTime( &now );
 
-    const uint8_t hh_max_time = 11u;    /* Set to 11 for 12 hour mode. Set to 23 for 24-hour mode.*/
+    const uint8_t hh_max_time = 12u;
     const uint8_t hh_min_time = 0u;
     const uint8_t mm_max_time = 59u;
     const uint8_t mm_min_time = 0u;
 
     /* Calculate Hours into display counts. */
-    const uint16_t hour_count = linear_interp( now.hours, hh_min_time, hh_max_time, hh_max_counts, hh_min_counts );
+    const uint16_t hour_count = linear_interp( now.hours, hh_min_time, hh_max_time, hh_min_counts, hh_max_counts );
     /* Calculate the fractional part of an hour to add to the hours display count. */
-    const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, ( ( hh_max_counts - hh_min_counts ) / 24 ), 0 );
+    const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, ( ( hh_min_counts - hh_max_counts ) / 12 ), 0 );
+    //LOG( FEAT_LOGGER_LEVEL__DEBUG, "now.hours = %d, hh_min_time = %d, hh_max_time = %d, hh_max_counts = %d, hh_min_counts = %d", now.hours, hh_min_time, hh_max_time, hh_max_counts, hh_min_counts );
 
     /* Calculate minutes into display counts.*/
     const uint16_t minute_count = linear_interp( now.minutes, mm_min_time, mm_max_time, mm_min_counts, mm_max_counts );
     /* Calculate the fractional part of a minute to add to the minutes display count. */
     const uint16_t sec_of_min_count = linear_interp( now.seconds, 0, 60, ( ( mm_max_counts - mm_min_counts ) / 60 ), 0 );
+    //LOG( FEAT_LOGGER_LEVEL__DEBUG, "now.minutes = %d, mm_min_time = %d, mm_max_time = %d, mm_max_counts = %d, mm_min_counts = %d", now.minutes, mm_min_time, mm_max_time, mm_max_counts, mm_min_counts );
+
 
     /* Set new channel intensity values. */
     XMC_BCCU_CH_SetTargetIntensity( HOURS_CH, hour_count + min_of_hour_count );
@@ -198,6 +201,8 @@ void update_display( void )
 
     /* Transition all BCCU channels to their new intensity values. */
     XMC_BCCU_ConcurrentStartLinearWalk( BCCU0, CHEN_MSK );
+
+    //LOG( FEAT_LOGGER_LEVEL__DEBUG, "hour_count = %d, min_of_hour_count = %d", hour_count, min_of_hour_count );
 }
 
 void calibrate_display( void )
@@ -211,6 +216,8 @@ void calibrate_display( void )
     { /* If pressed or held. */
         adj_val = -5;
     }
+
+    //LOG( FEAT_LOGGER_LEVEL__DEBUG, "hh_max_counts = %d, hh_min_counts = %d, mm_max_counts = %d, mm_min_counts = %d", hh_max_counts, hh_min_counts, mm_max_counts, mm_min_counts );
 
     switch( cal_state )
     {
@@ -294,30 +301,35 @@ void set_display_counts( uint16_t hour_count, uint16_t minute_count )
     XMC_BCCU_ConcurrentStartLinearWalk( BCCU0, CHEN_MSK );
 }
 
-void adjust_counts( uint16_t* val, int16_t adj_val, uint16_t min, uint16_t max )
+void adjust_counts(uint16_t* val, int16_t adj_val, uint16_t min, uint16_t max)
 {
-    uint16_t retval = 0;
+    uint16_t retval = *val; // Start with the current value
 
-    if( ( *val ) < min )
-    { /* Too low to adjust */
+    if (retval < min)
+    { 
+        // Too low to adjust
         retval = min;
     }
-    else if( ( *val ) > max )
-    { /* Too high to adjust */
+    else if (retval > max)
+    { 
+        // Too high to adjust
         retval = max;
     }
-    else if( ( *val ) - min < abs( adj_val ) )
-    { /* Underflow imminent */
+    else if (adj_val < 0 && (retval - min) < (uint16_t)(-adj_val))
+    { 
+        // Underflow imminent
         retval = min;
     }
-    else if( max - ( *val ) < abs( adj_val ) )
-    { /* Overflow imminent */
+    else if (adj_val > 0 && (max - retval) < (uint16_t)adj_val)
+    { 
+        // Overflow imminent
         retval = max;
     }
     else
-    { /* Safe to adjust */
-        retval = ( *val ) + adj_val;
+    { 
+        // Safe to adjust
+        retval = retval + adj_val;
     }
 
-    ( *val ) = retval;
+    *val = retval;
 }

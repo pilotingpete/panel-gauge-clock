@@ -27,7 +27,7 @@ void FeatRTC_Proc( uint16_t dt_ms )
 
     static uint32_t old_sec = 99;
 
-    if( old_sec != now.seconds )
+    if( now.seconds - old_sec >= 5 )
     {
         LOG( FEAT_LOGGER_LEVEL__INFO, "The time is %02d:%02d:%02d.", now.hours, now.minutes, now.seconds );
         old_sec = now.seconds;
@@ -39,7 +39,9 @@ void FeatRTC_GetTime( feat_rtc_disp_time_t* const time )
     XMC_RTC_TIME_t now;
     XMC_RTC_GetTime( &now );
 
-    time->hours = (uint8_t)now.hours;
+    const uint8_t hrs_24 = (uint8_t)now.hours;
+    const uint8_t hrs_12 = hrs_24 % 12;
+    time->hours = hrs_12 == 0 ? 12 : hrs_12;
     time->minutes = (uint8_t)now.minutes;
     time->seconds = (uint8_t)now.seconds;
 }

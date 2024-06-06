@@ -31,8 +31,8 @@ nvm_init = {
      * in case of corruption or first time install.
      */
 
-    .hh_max_counts = 3000u,
-    .hh_min_counts = 200u,
+    .hh_max_counts = 200u,
+    .hh_min_counts = 3000u,
     .mm_max_counts = 3000u,
     .mm_min_counts = 200u,
 
