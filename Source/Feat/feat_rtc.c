@@ -9,7 +9,13 @@ XMC_RTC_CONFIG_t rtc_cfg =
   .time.hours = 0u,
   .time.minutes = 0u,
   .time.seconds = 0u,
-  .prescaler = 0x7FFFu
+  /* 
+  32768kHz is 0x7FFFu, but the RTC is off by -7 min in 3 days.
+  32715kHz is 0x7FCB, and should compensate for the error.
+  the rtc is off by -20 min in 120 hrs
+  32624kHz is 0x7F70, and should compensate for the error.
+  */
+  .prescaler = 0x7F70,
 };
 /* clang-format on */
 

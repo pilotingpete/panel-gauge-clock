@@ -6,6 +6,9 @@ From _./Build dir_ `make clean` and `make all` are available.
 
 On the XMC1300 boot kit dev board, you can use jflash lite to install the hex file.
 
+Flash with jflash lite [JFlashLite] and seggerjlink
+ToDo: jlink commander to flash from command line
+
 ## Hardware
 
 ### Current
@@ -14,6 +17,7 @@ Assume 50 mA max current. Probably closer to 25 mA
 
 #### MCU
 
+XMC1302-0064
 12 mA max current
 2-6 mA in sleep mode
 
