@@ -38,7 +38,9 @@ $(BUILD_FILE).siz \
 LIST_FILES = $(addsuffix .o.lst, $(basename $(OBJS))) 
 MAP_FILE = "$(PROJ_NAME).map"
 
-TOOLCHAIN_ROOT=
+# Auto-detect from PATH by default (e.g. /usr/bin or /opt/homebrew/bin's parent);
+# override with `make TOOLCHAIN_ROOT=/path/to/gcc-arm-none-eabi` if the toolchain isn't on PATH.
+TOOLCHAIN_ROOT ?= $(patsubst %/bin/arm-none-eabi-gcc,%,$(shell command -v arm-none-eabi-gcc))
 PROJECT_LOC=../Source
 
 # All Target
