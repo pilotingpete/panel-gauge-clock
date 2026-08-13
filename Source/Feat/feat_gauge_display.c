@@ -92,7 +92,12 @@ void FeatGaugeDisplay_Init( void )
 
     LOG( FEAT_LOGGER_LEVEL__DEBUG, "hh_max_counts = %d, hh_min_counts = %d, mm_max_counts = %d, mm_min_counts = %d", hh_max_counts, hh_min_counts, mm_max_counts, mm_min_counts );
 
-    FeatRTC_SetTime( 12, 30 );
+    /* Only seed a default time on a genuine cold start; don't stomp on a time already retained by
+       the battery-backed RTC domain across a reboot. */
+    if( !FeatRTC_WasRunning() )
+    {
+        FeatRTC_SetTime( 12, 30 );
+    }
 
     /* Configure global BCCU. */
     XMC_BCCU_GlobalInit( BCCU0, &bccu_global_cfg );

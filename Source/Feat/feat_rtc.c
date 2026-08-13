@@ -19,11 +19,23 @@ XMC_RTC_CONFIG_t rtc_cfg =
 };
 /* clang-format on */
 
+static bool rtc_was_running = false;
+
 void FeatRTC_Init( void )
 {
+    /* Battery-backed RTC domain may already be running with a valid time from before this boot
+       (e.g. a brief power blip that reset the MCU core but not the RTC); capture that before
+       XMC_RTC_Init()/Start() so callers can avoid clobbering a retained time. */
+    rtc_was_running = XMC_RTC_IsRunning();
+
     XMC_RTC_Init( &rtc_cfg );
 
     XMC_RTC_Start();
+}
+
+bool FeatRTC_WasRunning( void )
+{
+    return rtc_was_running;
 }
 
 void FeatRTC_Proc( uint16_t dt_ms )
