@@ -190,7 +190,7 @@ void update_display( void )
     /* Calculate Hours into display counts. */
     const uint16_t hour_count = linear_interp( now.hours, hh_min_time, hh_max_time, hh_min_counts, hh_max_counts );
     /* Calculate the fractional part of an hour to add to the hours display count. */
-    const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, ( ( hh_min_counts - hh_max_counts ) / 12 ), 0 );
+    const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, 0, ( ( hh_max_counts - hh_min_counts ) / 12 ) );
     //LOG( FEAT_LOGGER_LEVEL__DEBUG, "now.hours = %d, hh_min_time = %d, hh_max_time = %d, hh_max_counts = %d, hh_min_counts = %d", now.hours, hh_min_time, hh_max_time, hh_max_counts, hh_min_counts );
 
     /* Calculate minutes into display counts.*/
