@@ -47,13 +47,10 @@ void FeatUART_Init( void )
 void FeatUART_PrintLine( char *msg )
 {
     uint8_t idx = 0;
-    char out_char;
 
-    do
+    while( msg[ idx ] != '\0' && idx < 255u )
     {
-        out_char = msg[ idx ];
-
-        XMC_UART_CH_Transmit( XMC_UART0_CH1, out_char );
-
-    } while( out_char != 0xA && idx++ < 255u );
+        XMC_UART_CH_Transmit( XMC_UART0_CH1, (uint8_t)msg[ idx ] );
+        idx++;
+    }
 }
