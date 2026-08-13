@@ -43,12 +43,19 @@ void FeatRTC_Proc( uint16_t dt_ms )
     XMC_RTC_TIME_t now;
     XMC_RTC_GetTime( &now );
 
-    static uint32_t old_sec = 99;
+    static uint32_t old_sec = 0;
+    static bool first_run = true;
 
-    if( now.seconds - old_sec >= 5 )
+    /* now.seconds and old_sec are both in [0, 59]; a plain unsigned subtraction underflows to a
+       huge value (always >= 5) whenever seconds wraps past 0, making this fire on every tick
+       instead of every 5s. Compute the wraparound-safe elapsed time modulo 60 instead. */
+    const uint32_t elapsed_sec = first_run ? 5u : ( now.seconds + 60u - old_sec ) % 60u;
+
+    if( elapsed_sec >= 5 )
     {
         LOG( FEAT_LOGGER_LEVEL__INFO, "The time is %02d:%02d:%02d.", now.hours, now.minutes, now.seconds );
         old_sec = now.seconds;
+        first_run = false;
     }
 }
 
