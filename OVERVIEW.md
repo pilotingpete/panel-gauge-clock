@@ -107,64 +107,60 @@ values are written to NVM and the clock returns to RUN.
 
 ## Known issues / real bugs
 
-Ranked roughly by severity/confidence, found via code review — not all have been confirmed on real
-hardware, but each is backed by a concrete code path.
+Originally found via code review; items 1-6 below have since been fixed (each in its own commit).
+Items 7-9 are still open.
 
-1. **Pushbuttons are configured as GPIO *outputs*, not inputs** —
-   [feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23) sets INCR/DECR/ENTER
+### Fixed
+
+1. ~~Pushbuttons are configured as GPIO *outputs*, not inputs~~ — fixed in `3026468`.
+   [feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23) set INCR/DECR/ENTER
    (`P2.0`/`P2.1`/`P2.2`) to `XMC_GPIO_MODE_OUTPUT_PUSH_PULL` with `output_level = HIGH`, then
-   `FeatPushbutton_Proc` calls `XMC_GPIO_GetInput()` on them expecting to read an external switch.
-   `XMC_GPIO_GetInput()` does read the real physical pad state regardless of pin direction, so this
-   isn't reading a stale output latch — but the pin is actively driven HIGH by the MCU's own
-   push-pull driver at idle. The schematic backs up that this is a real mismatch, not just a
-   firmware quirk: each button (SW1/SW2/SW3) has its own switch-to-GND network with **two 22 kΩ
-   series resistors + a 1 µF debounce cap + a BAT760 Schottky clamp diode** (e.g. `R17`/`R20` for
-   INCR, `R18`/`R21` for DECR, `R19`/`R22` for ENTER), which is exactly the RC-debounce-plus-clamp
-   topology you'd design around a *pulled-up input*, not something meant to fight an actively-driven
-   push-pull output — 44 kΩ in series can't pull a low-impedance push-pull-HIGH node down to a valid
-   logic low. This should almost certainly be `XMC_GPIO_MODE_INPUT_PULL_UP` (or
-   `_INVERTED_PULL_UP`, depending on polarity). **Caveat:** the user recalls the buttons working on
-   real hardware, which doesn't match this analysis — worth a bench check (scope/multimeter on a
-   button pin while pressing) before assuming this is broken; it's possible an earlier firmware
-   revision configured these pins differently, or there's a wiring detail not visible from the
-   schematic text dump used here.
+   `FeatPushbutton_Proc` called `XMC_GPIO_GetInput()` on them expecting to read an external switch.
+   The schematic backs up that this was a real mismatch, not just a firmware quirk: each button
+   (SW1/SW2/SW3) has its own switch-to-GND network with **two 22 kΩ series resistors + a 1 µF
+   debounce cap + a BAT760 Schottky clamp diode** (e.g. `R17`/`R20` for INCR, `R18`/`R21` for DECR,
+   `R19`/`R22` for ENTER) — exactly the RC-debounce-plus-clamp topology you'd design around a
+   *pulled-up input*, not something meant to fight an actively-driven push-pull output. Switched to
+   `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP`, which keeps the existing "`GetInput() == 1` means pressed"
+   polling logic unchanged. **Caveat:** the user recalls the buttons working on real hardware before
+   this change, which doesn't match the electrical analysis above — worth a bench check (scope/
+   multimeter on a button pin while pressing, both before and after this fix) rather than taking
+   either the analysis or the recollection as the last word.
 
-2. **`Build/makefile` has an empty `TOOLCHAIN_ROOT`**, breaking the build out of the box —
+2. ~~`Build/makefile` has an empty `TOOLCHAIN_ROOT`~~ — fixed in `4f8b682`.
    [Build/makefile:41](Build/makefile#L41). Commit `2abc2cb` ("Update toolchain location for ubuntu")
    blanked out the old hardcoded macOS Homebrew path but never substituted a real one, so every
-   compiler invocation becomes `"" + "/bin/arm-none-eabi-gcc"` → `/bin/arm-none-eabi-gcc`, which
-   doesn't exist on a stock install. `make all` will currently fail unless `TOOLCHAIN_ROOT` is passed
-   on the command line or hardcoded back in.
+   compiler invocation became `"" + "/bin/arm-none-eabi-gcc"` → `/bin/arm-none-eabi-gcc`. Now
+   auto-detected from `arm-none-eabi-gcc` on `PATH` via `command -v`, which works on both platforms
+   without hardcoding either one; `make TOOLCHAIN_ROOT=...` still overrides it.
 
-3. **`FeatGaugeDisplay_Init()` unconditionally resets the time to 12:30 on every boot** —
-   [feat_gauge_display.c:95](Source/Feat/feat_gauge_display.c#L95),
-   `FeatRTC_SetTime( 12, 30 );` runs every time the MCU starts, regardless of whether the
-   battery-backed RTC already had a valid time. This undermines the battery-backup design the
-   hardware notes describe (a brief power blip that reboots the MCU, even with the RTC domain intact,
-   snaps the displayed time back to 12:30). Looks like leftover bring-up/test code.
+3. ~~`FeatGaugeDisplay_Init()` unconditionally resets the time to 12:30 on every boot~~ — fixed in
+   `f9e1c42`. `FeatRTC_SetTime( 12, 30 );` ran every time the MCU started, regardless of whether the
+   battery-backed RTC already had a valid time. `FeatRTC_Init()` now records whether the RTC was
+   already running (`XMC_RTC_IsRunning()`, checked before it gets started) via
+   `FeatRTC_WasRunning()`, and the 12:30 seed only fires on a genuine cold start.
 
-4. **Unsigned rollover in the RTC log throttle** —
-   [feat_rtc.c:36](Source/Feat/feat_rtc.c#L36): `if( now.seconds - old_sec >= 5 )` subtracts two
-   unsigned values. When `seconds` rolls from 59 back to 0-4, the subtraction wraps to a huge
-   unsigned number that's always `>= 5`, so the "log every 5 s" throttle fires on every scheduler tick
-   around each minute boundary instead of once every 5 seconds. Cosmetic (log spam), not functional.
+4. ~~Unsigned rollover in the RTC log throttle~~ — fixed in `1008ec2`.
+   [feat_rtc.c:36](Source/Feat/feat_rtc.c#L36): `if( now.seconds - old_sec >= 5 )` subtracted two
+   unsigned values; when `seconds` rolled from 59 back to 0-4 the subtraction wrapped to a huge
+   unsigned number that's always `>= 5`, firing the "log every 5 s" throttle on every scheduler tick
+   around each minute boundary. Now computed as an explicit wraparound-safe value modulo 60.
 
-5. **Possible unsigned underflow in the hour sub-count interpolation** —
-   [feat_gauge_display.c:188](Source/Feat/feat_gauge_display.c#L188):
-   `(hh_min_counts - hh_max_counts) / 12`, where both are `uint16_t`. This only produces the intended
-   result if `hh_min_counts > hh_max_counts` (i.e. calibration always yields a larger raw count at the
-   "0" end than the "12" end). Nothing in the calibration flow enforces that ordering — an operator
-   who calibrates the two end-stops in the opposite direction gets a silent, wildly wrong hour-hand
-   position for any non-zero minute value, with no error reported. Given the readme's own note about
-   a prior "fix minute sweep direction" commit, this direction-dependence is a live hazard, not just
-   theoretical.
+5. ~~Possible unsigned underflow in the hour sub-count interpolation~~ — fixed in `601e823`.
+   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193) computed
+   `(hh_min_counts - hh_max_counts) / 12`, which only produced the intended result if
+   `hh_min_counts > hh_max_counts`. Commit `d3e55e2` ("fix minute sweep direction") had already fixed
+   the analogous seconds/minutes term by swapping it to interpolate from `0` up to
+   `(mm_max_counts - mm_min_counts)`; the hour term still had the old pre-fix shape. Applied the same
+   swap here for consistency with that established, presumably hardware-validated convention.
 
-6. **`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating** —
-   [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59). It only works today because the `LOG()`
-   macro always appends `"\n"` to its buffer. Any future direct caller passing an ordinary
-   NUL-terminated C string without a trailing `\n` will walk off the end of the buffer looking for a
-   `0x0A` byte, transmitting garbage (and potentially reading out of bounds) until it happens to find
-   one or hits the unrelated 255-byte cap.
+6. ~~`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating~~ — fixed in
+   `a38072f`. [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59) only worked because the `LOG()`
+   macro always appends `"\n"` to its buffer; a direct caller passing an ordinary NUL-terminated
+   string with no trailing `\n` would have walked off the end of the buffer looking for `0x0A`. Now
+   iterates until `'\0'` (still bounded at 255 bytes).
+
+### Still open
 
 7. **Generated dependency filenames don't match their build rule** —
    [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
@@ -172,19 +168,23 @@ hardware, but each is backed by a concrete code path.
    the doubled `feat_` and the `.Feat/` vs `Feat/` directory), while the actual compile rule emits
    `Feat/<name>.d`. Doesn't break a clean build, but header-change detection for incremental rebuilds
    of those three files is unreliable — `make` after only touching a header may not recompile them.
+   Not fixed yet: this is Eclipse-CDT-generated output, so a hand patch risks being silently
+   overwritten/re-diverging the next time the project is regenerated from the IDE.
 
 8. **Watchdog timeout is empirically tuned, not calculated** —
    [feat_wdt.c:9](Source/Feat/feat_wdt.c#L9): `window_upper_bound = 100000u, /* Units? Empirically
    this works out to ~3s. */`. For a safety-relevant timeout this is worth nailing down analytically
    from the datasheet (prescaler/clock) rather than trusting an empirical measurement that could shift
-   with clock-source variation between boards.
+   with clock-source variation between boards. Not fixed yet: needs the WDT prescaler/clock math
+   pulled from the datasheet, not just a code change.
 
 9. **`transition()` busy-waits the whole scheduler while a calibration button is held** —
    [feat_gauge_display.c:280-292](Source/Feat/feat_gauge_display.c#L280-L292) spins in a `while`
    loop (servicing only the watchdog) until ENTER is released. Every other task — LED heartbeat, UART
    log, RTC read — is frozen for however long the operator holds the button. Low-impact since it's
    calibration-only and bounded by human reaction time, but it breaks the cooperative-scheduler model
-   the rest of the firmware relies on.
+   the rest of the firmware relies on. Not fixed yet: a real fix is a design change (make calibration
+   advance non-blocking) rather than a small patch, and it's low severity.
 
 ## Improvement ideas
 
