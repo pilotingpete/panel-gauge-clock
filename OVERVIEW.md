@@ -110,9 +110,9 @@ values are written to NVM and the clock returns to RUN.
 
 ## Known issues / real bugs
 
-Originally found via code review; items 1-4 and 6 below have since been fixed (each in its own
-commit). Item numbers are stable IDs matching the original list, not a strict fixed/open ordering.
-Items 5, 7, 8, 9 are still open — #5 was fixed then reverted; see below.
+Originally found via code review; items 1-6 below have since been fixed (each in its own commit).
+Item numbers are stable IDs matching the original list, not a strict ordering — #5 took three
+attempts (see its entry) before landing correctly against real hardware. Items 7-9 are still open.
 
 ### Fixed
 
@@ -150,6 +150,26 @@ Items 5, 7, 8, 9 are still open — #5 was fixed then reverted; see below.
    unsigned number that's always `>= 5`, firing the "log every 5 s" throttle on every scheduler tick
    around each minute boundary. Now computed as an explicit wraparound-safe value modulo 60.
 
+5. ~~Possible unsigned underflow in the hour sub-count interpolation~~ — fixed in `d4c5dfa`, after
+   two wrong attempts (see below). Originally
+   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193) computed
+   `(hh_min_counts - hh_max_counts) / 12` in `uint16_t`, which underflows to a huge value whenever
+   `hh_max_counts > hh_min_counts`.
+   - `601e823` "fixed" this by mirroring `d3e55e2`'s ("fix minute sweep direction") swap for the
+     analogous seconds/minutes term — flipping to interpolate from `0` up to
+     `(hh_max_counts - hh_min_counts)`, same shape as the minute term. **Wrong**: the user confirmed
+     the hour sweep is supposed to run in the *opposite* shape from the minute sweep (ramping down
+     across the hour, not up), so this silently changed intended behavior.
+   - Reverting `601e823` (`3258fd9`) restored the original shape but reintroduced the underflow —
+     confirmed on real hardware by the hour display pegging off-scale, the textbook symptom of this
+     exact `uint16_t` wraparound (this repo's calibration apparently has `hh_max_counts >
+     hh_min_counts`, opposite of what the original code's comment assumed).
+   - `d4c5dfa` keeps the *original* shape (ramp from a per-hour span down to `0` as minutes progress)
+     but computes the span and the final sum in signed 32-bit arithmetic, so it can't underflow
+     regardless of which of `hh_min_counts`/`hh_max_counts` is numerically larger. This is the
+     get-both-right fix: correct shape *and* no unsigned wraparound. Still not hardware-verified for
+     every hour of the sweep, just the specific peg symptom that was reported.
+
 6. ~~`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating~~ — fixed in
    `a38072f`. [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59) only worked because the `LOG()`
    macro always appends `"\n"` to its buffer; a direct caller passing an ordinary NUL-terminated
@@ -157,23 +177,6 @@ Items 5, 7, 8, 9 are still open — #5 was fixed then reverted; see below.
    iterates until `'\0'` (still bounded at 255 bytes).
 
 ### Still open
-
-5. **Possible unsigned underflow in the hour sub-count interpolation** —
-   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193):
-   `(hh_min_counts - hh_max_counts) / 12`, where both are `uint16_t`. This only produces the intended
-   result if `hh_min_counts > hh_max_counts`, and nothing in the calibration flow enforces that
-   ordering, so the underflow risk described here is still real in principle.
-   However: commit `601e823` "fixed" this by mirroring commit `d3e55e2`'s ("fix minute sweep
-   direction") swap for the analogous seconds/minutes term — interpolating from `0` up to
-   `(hh_max_counts - hh_min_counts)` instead. **That mirrored fix was reverted in a follow-up commit
-   after the user reported the hour display was no longer correct on real hardware.** So, unlike
-   seconds/minutes, the hour channel's *actual, hardware-validated calibration convention runs the
-   opposite direction* (`hh_min_counts > hh_max_counts` is correct as originally written) — the two
-   channels are not calibrated symmetrically, and the analogy this entry originally relied on doesn't
-   hold. The underlying fragility (an operator calibrating hour end-stops in the "wrong" order still
-   gets a silent bad result, with no enforcement or error) is unresolved; a real fix needs the
-   calibration flow itself to either enforce/store an explicit direction or use signed math that's
-   correct for either ordering — not a one-line swap guessed by analogy.
 
 7. **Generated dependency filenames don't match their build rule** —
    [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
