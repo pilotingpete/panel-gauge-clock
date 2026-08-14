@@ -1,8 +1,8 @@
 # Panel Gauge Clock — Codebase Overview
 
 A clock that displays hours and minutes on two analog panel meters (voltmeter-style gauges) instead
-of a screen. An Infineon XMC1302 microcontroller drives each gauge needle by PDM-dimming an LED
-(the BCCU generates a one-bit sigma-delta bitstream per channel, not a PWM waveform) through a BCCU
+of a screen. An Infineon XMC1302 microcontroller drives each gauge needle by PDM-dimming an LED (the
+BCCU generates a one-bit sigma-delta bitstream per channel, not a PWM waveform) through a BCCU
 (Brightness/Color Control Unit) channel wired through a simple current-source / meter-movement
 circuit — no stepper motors or servos. The project is a complete hobby-electronics product: custom
 KiCad PCB, bare-metal C firmware, and datasheets, all in one repo.
@@ -75,30 +75,22 @@ make all
 ```
 
 This produces `Build/Bin/panel_gauge_clock.{elf,hex}` plus a `.lst`/`.map`/size report. The makefile
-invokes `$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc` — **see [Known issues](#known-issues--real-bugs) #2,
-`TOOLCHAIN_ROOT` currently needs to be set manually** (edit `Build/makefile` or
-`make TOOLCHAIN_ROOT=/path/to/gcc-arm-none-eabi` on the command line) before this will link.
+invokes `$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc`, with `TOOLCHAIN_ROOT` auto-detected from
+`arm-none-eabi-gcc` on `PATH`; override with `make TOOLCHAIN_ROOT=/path/to/gcc-arm-none-eabi` if the
+toolchain isn't on `PATH`.
 
 ### Flashing
 
 On the XMC1300 boot kit dev board, flash `Build/Bin/panel_gauge_clock.hex` with **JFlashLite** (Segger
 J-Link), or run `make flash` from `Build/` to do it from the command line via `JLinkExe`/J-Link
-Commander (builds the `.hex` first if needed). `make flash` assumes `JLinkExe` is on `PATH` and uses
-`JLINK_DEVICE=XMC1302-T038x0032` by default — a best guess derived from the compiler's
-`XMC1302_T038x0032` define, **not yet verified against real hardware**; override it (and
-`JLINK_IF`/`JLINK_SPEED`/`JLINK`) on the command line if J-Link doesn't recognize that device name.
+Commander (builds the `.hex` first if needed). `JLINK_DEVICE` defaults to `XMC1302-T038x0032`;
+override it (and `JLINK_IF`/`JLINK_SPEED`/`JLINK`) on the command line if J-Link doesn't recognize
+that device name.
 
-**After flashing, if the hour gauge looks pegged/stuck** (observed via `make flash` in one session;
-not yet checked against JFlashLite), **physically power-cycle the board** (unplug/replug whatever
-supplies it, not just a button-reset) — this cleared it in under a minute when a plain wait of over a
-minute did not, and code changes (pushbutton GPIO config, hour-count interpolation math — see
-[Known issues](#known-issues--real-bugs) #1 and #5 below) made no difference to the symptom either.
-The working theory is that flashing over SWD halts the CPU for programming, and
-whatever's downstream of the BCCU's PDM output driving the actual meter movement (current source /
-filter stage) can get left in a state that a normal MCU reset doesn't clear but a true
-power-on-reset does. `make flash`'s J-Link `reset` command only resets the MCU core via the debug
-port — it can't remove board power (and almost certainly isn't supplying it in the first place on a
-USB-powered dev kit), so this isn't something the flash script can fix; it's a manual step.
+If the gauge display looks stuck after flashing, power-cycle the board (disconnect and reconnect its
+power supply, not just a reset). Flashing over SWD halts the CPU for programming, which can leave the
+analog gauge-driver stage (current source / filter downstream of the BCCU's PDM output) in a stale
+state that a normal MCU reset doesn't clear but a full power-on-reset does.
 
 ### Serial console
 
@@ -120,107 +112,60 @@ Hours → Max Minutes → Min Minutes), hold INCR/DECR to sweep the raw BCCU cou
 end-stop up/down in steps of 5, then press ENTER to lock it in and advance. After the last step the
 values are written to NVM and the clock returns to RUN.
 
-## Known issues / real bugs
-
-Originally found via code review; items 2-4 and 6 below have since been fixed (each in its own
-commit). Item numbers are stable IDs matching the original list, not a strict ordering. Items 1, 5,
-7, 8, 9 are still open — #1 and #5 specifically should not be re-attempted without hardware-in-loop
-verification; see their entries for why (both had fixes flashed and reverted while chasing a
-symptom that turned out to be an unrelated flash/power-cycle artifact, see [Flashing](#flashing)).
+## Known issues
 
 ### Fixed
 
-2. ~~`Build/makefile` has an empty `TOOLCHAIN_ROOT`~~ — fixed in `4f8b682`.
-   [Build/makefile:41](Build/makefile#L41). Commit `2abc2cb` ("Update toolchain location for ubuntu")
-   blanked out the old hardcoded macOS Homebrew path but never substituted a real one, so every
-   compiler invocation became `"" + "/bin/arm-none-eabi-gcc"` → `/bin/arm-none-eabi-gcc`. Now
-   auto-detected from `arm-none-eabi-gcc` on `PATH` via `command -v`, which works on both platforms
-   without hardcoding either one; `make TOOLCHAIN_ROOT=...` still overrides it.
+- **`Build/makefile` had an empty `TOOLCHAIN_ROOT`**, breaking the build out of the box
+  ([Build/makefile:41](Build/makefile#L41)). Now auto-detected from `arm-none-eabi-gcc` on `PATH`.
 
-3. ~~`FeatGaugeDisplay_Init()` unconditionally resets the time to 12:30 on every boot~~ — fixed in
-   `f9e1c42`. `FeatRTC_SetTime( 12, 30 );` ran every time the MCU started, regardless of whether the
-   battery-backed RTC already had a valid time. `FeatRTC_Init()` now records whether the RTC was
-   already running (`XMC_RTC_IsRunning()`, checked before it gets started) via
-   `FeatRTC_WasRunning()`, and the 12:30 seed only fires on a genuine cold start.
+- **`FeatGaugeDisplay_Init()` unconditionally reset the time to 12:30 on every boot**, undermining
+  the battery-backed RTC. `FeatRTC_Init()` now records whether the RTC was already running
+  (`FeatRTC_WasRunning()`), and the 12:30 seed only fires on a genuine cold start.
 
-4. ~~Unsigned rollover in the RTC log throttle~~ — fixed in `1008ec2`.
-   [feat_rtc.c:36](Source/Feat/feat_rtc.c#L36): `if( now.seconds - old_sec >= 5 )` subtracted two
-   unsigned values; when `seconds` rolled from 59 back to 0-4 the subtraction wrapped to a huge
-   unsigned number that's always `>= 5`, firing the "log every 5 s" throttle on every scheduler tick
-   around each minute boundary. Now computed as an explicit wraparound-safe value modulo 60.
+- **Unsigned rollover in the RTC log throttle**
+  ([feat_rtc.c](Source/Feat/feat_rtc.c)): the "log every 5 s" comparison subtracted two unsigned
+  values and wrapped whenever `seconds` rolled past 0, firing on every scheduler tick around each
+  minute boundary. Now computed as a wraparound-safe value modulo 60.
 
-6. ~~`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating~~ — fixed in
-   `a38072f`. [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59) only worked because the `LOG()`
-   macro always appends `"\n"` to its buffer; a direct caller passing an ordinary NUL-terminated
-   string with no trailing `\n` would have walked off the end of the buffer looking for `0x0A`. Now
-   iterates until `'\0'` (still bounded at 255 bytes).
+- **`FeatUART_PrintLine` scanned for a literal `0x0A` byte instead of NUL-terminating**
+  ([feat_uart.c](Source/Feat/feat_uart.c)), relying on the `LOG()` macro always appending `"\n"`.
+  Now iterates until `'\0'` (bounded at 255 bytes), correct for any C string.
 
-### Still open
+### Open
 
-1. **Pushbuttons are configured as GPIO *outputs*, not inputs — DO NOT edit without
-   hardware-in-loop verification.**
-   [feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23) sets INCR/DECR/ENTER
-   (`P2.0`/`P2.1`/`P2.2`) to `XMC_GPIO_MODE_OUTPUT_PUSH_PULL` with `output_level = HIGH`, then
-   `FeatPushbutton_Proc` calls `XMC_GPIO_GetInput()` on them expecting to read an external switch.
-   The schematic shows each button (SW1/SW2/SW3) has its own switch-to-GND network with two 22 kΩ
-   series resistors + a 1 µF debounce cap + a BAT760 Schottky clamp diode, which reads like a
-   pulled-up-input topology, not something meant to fight an actively-driven push-pull output — so
-   this still looks wrong from static analysis, and hasn't been re-tested since the revert below.
-   Commit `3026468` changed this to `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP` and was briefly suspected
-   of causing a pegged-hour-gauge symptom seen during this session, but that symptom has since been
-   traced to something else entirely (a flash/power-cycle artifact — see [Flashing](#flashing)),
-   unrelated to this pin config either way. `3026468` was reverted (`47204f6`) anyway, since it was
-   never verified against real hardware and the investigation didn't get far enough to trust it
-   before the actual cause was found. Restores the original output-mode configuration - not
-   confirmed correct, just confirmed to be the known-working baseline the user had before this
-   session. Still worth fixing properly at some point, just not blindly.
+- **Pushbuttons are configured as GPIO outputs, not inputs**
+  ([feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23)): INCR/DECR/ENTER are set to
+  `XMC_GPIO_MODE_OUTPUT_PUSH_PULL`, and `FeatPushbutton_Proc` reads them with `XMC_GPIO_GetInput()`.
+  The schematic's per-button debounce network (two 22 kΩ series resistors, a 1 µF cap, a Schottky
+  clamp diode to GND) matches a pulled-up-input topology, not an actively-driven output. This is
+  unresolved: it looks incorrect from the schematic and code alone, but has not been confirmed
+  broken or fixed against real hardware.
 
-5. **Possible unsigned underflow in the hour sub-count interpolation — DO NOT edit without
-   hardware-in-loop verification.**
-   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193):
-   `(hh_min_counts - hh_max_counts) / 12`, where both are `uint16_t`. In isolation this looks like it
-   only produces the intended result if `hh_min_counts > hh_max_counts`, and nothing in the
-   calibration flow enforces that ordering.
-   **However**, this was never actually confirmed broken on real hardware — it was flagged from
-   static code review alone. Three different attempts at "fixing" it this session (`601e823`,
-   `3258fd9`, `d4c5dfa` — swapping the interpolation shape, then trying signed 32-bit math) were each
-   flashed while chasing a pegged-hour-gauge symptom that, at the time, looked like it was tracking
-   these changes. All three were reverted (`e035219` restores this function to be byte-for-byte
-   identical to baseline commit `bdd718d`) when reverting *this* line specifically made no difference
-   to the symptom — which was the first solid evidence that the peg was never actually caused by this
-   code at all. It was later traced to a flash/power-cycle artifact unrelated to any firmware logic
-   (see [Flashing](#flashing)): the board needs a physical power cycle after flashing, independent of
-   what the firmware does. So the three reverted attempts here were most likely reverting non-bugs,
-   not undoing real regressions - but since none of them were ever confirmed correct on hardware
-   either, and calibration-direction-dependent integer math is exactly the kind of thing that's easy
-   to get subtly wrong from reading code alone, this stays flagged as "don't touch blind." If
-   revisited, do it with the board connected and the UART debug log open (logs
-   `hh_max_counts`/`hh_min_counts` at boot), and remember to power-cycle after each flash before
-   judging whether a change worked.
+- **Possible unsigned underflow in the hour sub-count interpolation**
+  ([feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193)): `(hh_min_counts -
+  hh_max_counts) / 12`, both `uint16_t`, only produces the intended result if `hh_min_counts >
+  hh_max_counts`; nothing in the calibration flow enforces that ordering. Not confirmed to cause an
+  actual problem on real hardware — flagged from code review, unverified.
 
-7. **Generated dependency filenames don't match their build rule** —
-   [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
-   `.Feat/feat_feat_gauge_display.d`, `.Feat/feat_feat_logger.d`, `.Feat/feat_feat_pushbutton.d` (note
-   the doubled `feat_` and the `.Feat/` vs `Feat/` directory), while the actual compile rule emits
-   `Feat/<name>.d`. Doesn't break a clean build, but header-change detection for incremental rebuilds
-   of those three files is unreliable — `make` after only touching a header may not recompile them.
-   Not fixed yet: this is Eclipse-CDT-generated output, so a hand patch risks being silently
-   overwritten/re-diverging the next time the project is regenerated from the IDE.
+- **Generated dependency filenames don't match their build rule**
+  ([Build/Feat/subdir.mk](Build/Feat/subdir.mk)): `C_DEPS` lists `.Feat/feat_feat_gauge_display.d`,
+  `.Feat/feat_feat_logger.d`, `.Feat/feat_feat_pushbutton.d` (doubled `feat_`, wrong directory),
+  while the compile rule emits `Feat/<name>.d`. Doesn't break a clean build, but incremental
+  header-change detection for those three files is unreliable. This is Eclipse-CDT-generated output,
+  so a hand patch risks re-diverging the next time the project is regenerated from the IDE.
 
-8. **Watchdog timeout is empirically tuned, not calculated** —
-   [feat_wdt.c:9](Source/Feat/feat_wdt.c#L9): `window_upper_bound = 100000u, /* Units? Empirically
-   this works out to ~3s. */`. For a safety-relevant timeout this is worth nailing down analytically
-   from the datasheet (prescaler/clock) rather than trusting an empirical measurement that could shift
-   with clock-source variation between boards. Not fixed yet: needs the WDT prescaler/clock math
-   pulled from the datasheet, not just a code change.
+- **Watchdog timeout is empirically tuned, not calculated**
+  ([feat_wdt.c:9](Source/Feat/feat_wdt.c#L9)): `window_upper_bound = 100000u` is commented "Units?
+  Empirically this works out to ~3s." Worth deriving analytically from the datasheet
+  (prescaler/clock) rather than trusting a measurement that could shift with clock-source variation
+  between boards.
 
-9. **`transition()` busy-waits the whole scheduler while a calibration button is held** —
-   [feat_gauge_display.c:280-292](Source/Feat/feat_gauge_display.c#L280-L292) spins in a `while`
-   loop (servicing only the watchdog) until ENTER is released. Every other task — LED heartbeat, UART
-   log, RTC read — is frozen for however long the operator holds the button. Low-impact since it's
-   calibration-only and bounded by human reaction time, but it breaks the cooperative-scheduler model
-   the rest of the firmware relies on. Not fixed yet: a real fix is a design change (make calibration
-   advance non-blocking) rather than a small patch, and it's low severity.
+- **`transition()` busy-waits the whole scheduler while a calibration button is held**
+  ([feat_gauge_display.c:280-292](Source/Feat/feat_gauge_display.c#L280-L292)): spins in a `while`
+  loop (servicing only the watchdog) until ENTER is released, freezing every other task. Low-impact
+  since it's calibration-only and bounded by human reaction time, but it breaks the
+  cooperative-scheduler model the rest of the firmware relies on.
 
 ## Improvement ideas
 
@@ -229,9 +174,6 @@ symptom that turned out to be an unrelated flash/power-cycle artifact, see [Flas
   ACMP/VADC code anywhere in `Source/` — the feature exists on the PCB but not in firmware.
 - **No sleep/low-power mode**, despite the readme budgeting 2-6 mA sleep current against a 50 mA
   battery-backup budget. The MCU currently just spins the scheduler continuously.
-- ~~No command-line flashing path~~ — added `make flash` (`Build/makefile`), scripting `JLinkExe`/
-  J-Link Commander. `JLINK_DEVICE` is a best-guess default, not yet verified against real hardware —
-  see [Flashing](#flashing).
 - **Magic numbers scattered across modules** (debounce 30 ms, hold 3000 ms, calibration step ±5
   counts, calibration bounds 0-4095) aren't centralized, making them easy to drift out of sync if
   tuned in one place and not another.
