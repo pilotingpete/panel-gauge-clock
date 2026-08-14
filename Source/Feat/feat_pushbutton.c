@@ -17,10 +17,10 @@ typedef struct
 /* An array of typedef declaring all pushbuttons in the system. */
 /* clang-format off */
 static pushbutton_t pb_cfg[ FEAT_PB_NAME__SIZE ] =
-{ /*  Name,                 Port,          Pin, Mode,                               Input Hysteresis,                   Output Level                */
-    { FEAT_PB_NAME__INCR,   XMC_GPIO_PORT2, 0u, XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
-    { FEAT_PB_NAME__DECR,   XMC_GPIO_PORT2, 1u, XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
-    { FEAT_PB_NAME__ENTER,  XMC_GPIO_PORT2, 2u, XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
+{ /*  Name,                 Port,          Pin, Mode,                           Input Hysteresis,                   Output Level                */    
+    { FEAT_PB_NAME__INCR,   XMC_GPIO_PORT2, 0u, XMC_GPIO_MODE_OUTPUT_PUSH_PULL, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
+    { FEAT_PB_NAME__DECR,   XMC_GPIO_PORT2, 1u, XMC_GPIO_MODE_OUTPUT_PUSH_PULL, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
+    { FEAT_PB_NAME__ENTER,  XMC_GPIO_PORT2, 2u, XMC_GPIO_MODE_OUTPUT_PUSH_PULL, XMC_GPIO_INPUT_HYSTERESIS_STANDARD, XMC_GPIO_OUTPUT_LEVEL_HIGH },
 };
 /* clang-format on */
 
