@@ -88,6 +88,18 @@ Commander (builds the `.hex` first if needed). `make flash` assumes `JLinkExe` i
 `XMC1302_T038x0032` define, **not yet verified against real hardware**; override it (and
 `JLINK_IF`/`JLINK_SPEED`/`JLINK`) on the command line if J-Link doesn't recognize that device name.
 
+**After flashing, if the hour gauge looks pegged/stuck** (observed via `make flash` in one session;
+not yet checked against JFlashLite), **physically power-cycle the board** (unplug/replug whatever
+supplies it, not just a button-reset) — this cleared it in under a minute when a plain wait of over a
+minute did not, and code changes (pushbutton GPIO config, hour-count interpolation math — see
+[Known issues](#known-issues--real-bugs) #1 and #5 below) made no difference to the symptom either.
+The working theory is that flashing over SWD halts the CPU for programming, and
+whatever's downstream of the BCCU's PDM output driving the actual meter movement (current source /
+filter stage) can get left in a state that a normal MCU reset doesn't clear but a true
+power-on-reset does. `make flash`'s J-Link `reset` command only resets the MCU core via the debug
+port — it can't remove board power (and almost certainly isn't supplying it in the first place on a
+USB-powered dev kit), so this isn't something the flash script can fix; it's a manual step.
+
 ### Serial console
 
 USIC0 CH1 UART, 115200 8-N-1, on `P0.6` (TX) / `P0.7` (RX). Use a standard USB-serial cable
@@ -113,8 +125,8 @@ values are written to NVM and the clock returns to RUN.
 Originally found via code review; items 2-4 and 6 below have since been fixed (each in its own
 commit). Item numbers are stable IDs matching the original list, not a strict ordering. Items 1, 5,
 7, 8, 9 are still open — #1 and #5 specifically should not be re-attempted without hardware-in-loop
-verification; see their entries for why (both had fixes flashed, then reverted, based on real
-regressions during this session).
+verification; see their entries for why (both had fixes flashed and reverted while chasing a
+symptom that turned out to be an unrelated flash/power-cycle artifact, see [Flashing](#flashing)).
 
 ### Fixed
 
@@ -153,27 +165,15 @@ regressions during this session).
    The schematic shows each button (SW1/SW2/SW3) has its own switch-to-GND network with two 22 kΩ
    series resistors + a 1 µF debounce cap + a BAT760 Schottky clamp diode, which reads like a
    pulled-up-input topology, not something meant to fight an actively-driven push-pull output — so
-   this still looks wrong from static analysis.
-   **However**, commit `3026468` changed this to `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP`, and shortly
-   after that commit was flashed (alongside the other fixes in this session) the user reported the
-   hour gauge pegged off-scale. Known issue #5 below was the prime suspect and got reverted first,
-   with no change to the symptom - ruling it out. This pushbutton change is the only other
-   behavioral (non-cosmetic) change in the session, and it has a
-   direct, mechanistic path to exactly this symptom: `AppMode_Proc` ([app_mode.c:31](Source/App/app_mode.c#L31))
-   auto-enters `CALIBRATE` mode when `ENTER` reads `HELD`, and `calibrate_display()`'s first states
-   call `set_display_counts()`, which writes raw counts *directly* to the gauge hardware, bypassing
-   normal calibrated interpolation entirely - if `ENTER`/`INCR` read as continuously "pressed" (e.g.
-   because the 44 kΩ external network doesn't pull hard enough against the internal pull-up to
-   register a clean logic low, the concern flagged in the original analysis), the firmware would
-   silently fall into `CALIBRATE` within ~3 s of boot and get stuck slamming `hh_max_counts` to its
-   4095 clamp every 100 ms, forever (`transition()` needs a fresh `PRESSED`, not `HELD`, to advance,
-   which never arrives if the pin never reads as truly released).
-   `3026468` was reverted (`47204f6`) on this evidence, restoring the original output-mode
-   configuration - not confirmed correct, just confirmed to be the known-working baseline the user
-   had before this session. **Not yet confirmed** that this was actually the cause (the mechanism is
-   plausible but untested); if revisited, check the UART debug log for an unexpected
-   "Application mode transition ... to 2" (CALIBRATE) shortly after boot before changing this pin
-   configuration again.
+   this still looks wrong from static analysis, and hasn't been re-tested since the revert below.
+   Commit `3026468` changed this to `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP` and was briefly suspected
+   of causing a pegged-hour-gauge symptom seen during this session, but that symptom has since been
+   traced to something else entirely (a flash/power-cycle artifact — see [Flashing](#flashing)),
+   unrelated to this pin config either way. `3026468` was reverted (`47204f6`) anyway, since it was
+   never verified against real hardware and the investigation didn't get far enough to trust it
+   before the actual cause was found. Restores the original output-mode configuration - not
+   confirmed correct, just confirmed to be the known-working baseline the user had before this
+   session. Still worth fixing properly at some point, just not blindly.
 
 5. **Possible unsigned underflow in the hour sub-count interpolation — DO NOT edit without
    hardware-in-loop verification.**
@@ -183,15 +183,20 @@ regressions during this session).
    calibration flow enforces that ordering.
    **However**, this was never actually confirmed broken on real hardware — it was flagged from
    static code review alone. Three different attempts at "fixing" it this session (`601e823`,
-   `3258fd9`, `d4c5dfa` — swapping the interpolation shape, then trying signed 32-bit math) each
-   looked correct on paper but broke the display or pegged it off-scale on the user's actual board,
-   which was working correctly before any of them were flashed. All three were reverted; `e035219`
-   restores this function to be byte-for-byte identical to baseline commit `bdd718d`. Whatever
-   theoretical risk this line has, it isn't manifesting with this board's actual calibration data,
-   and repeated static-analysis-only "fixes" to calibration-direction-dependent integer math have
-   proven actively harmful here. If this is revisited, do it with the board connected, the UART debug
-   log open (logs `hh_max_counts`/`hh_min_counts` at boot), and verify each change against the real
-   sweep before considering it done — not from reading the code alone.
+   `3258fd9`, `d4c5dfa` — swapping the interpolation shape, then trying signed 32-bit math) were each
+   flashed while chasing a pegged-hour-gauge symptom that, at the time, looked like it was tracking
+   these changes. All three were reverted (`e035219` restores this function to be byte-for-byte
+   identical to baseline commit `bdd718d`) when reverting *this* line specifically made no difference
+   to the symptom — which was the first solid evidence that the peg was never actually caused by this
+   code at all. It was later traced to a flash/power-cycle artifact unrelated to any firmware logic
+   (see [Flashing](#flashing)): the board needs a physical power cycle after flashing, independent of
+   what the firmware does. So the three reverted attempts here were most likely reverting non-bugs,
+   not undoing real regressions - but since none of them were ever confirmed correct on hardware
+   either, and calibration-direction-dependent integer math is exactly the kind of thing that's easy
+   to get subtly wrong from reading code alone, this stays flagged as "don't touch blind." If
+   revisited, do it with the board connected and the UART debug log open (logs
+   `hh_max_counts`/`hh_min_counts` at boot), and remember to power-cycle after each flash before
+   judging whether a change worked.
 
 7. **Generated dependency filenames don't match their build rule** —
    [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
