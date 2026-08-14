@@ -110,8 +110,9 @@ values are written to NVM and the clock returns to RUN.
 
 ## Known issues / real bugs
 
-Originally found via code review; items 1-6 below have since been fixed (each in its own commit).
-Items 7-9 are still open.
+Originally found via code review; items 1-4 and 6 below have since been fixed (each in its own
+commit). Item numbers are stable IDs matching the original list, not a strict fixed/open ordering.
+Items 5, 7, 8, 9 are still open — #5 was fixed then reverted; see below.
 
 ### Fixed
 
@@ -149,14 +150,6 @@ Items 7-9 are still open.
    unsigned number that's always `>= 5`, firing the "log every 5 s" throttle on every scheduler tick
    around each minute boundary. Now computed as an explicit wraparound-safe value modulo 60.
 
-5. ~~Possible unsigned underflow in the hour sub-count interpolation~~ — fixed in `601e823`.
-   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193) computed
-   `(hh_min_counts - hh_max_counts) / 12`, which only produced the intended result if
-   `hh_min_counts > hh_max_counts`. Commit `d3e55e2` ("fix minute sweep direction") had already fixed
-   the analogous seconds/minutes term by swapping it to interpolate from `0` up to
-   `(mm_max_counts - mm_min_counts)`; the hour term still had the old pre-fix shape. Applied the same
-   swap here for consistency with that established, presumably hardware-validated convention.
-
 6. ~~`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating~~ — fixed in
    `a38072f`. [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59) only worked because the `LOG()`
    macro always appends `"\n"` to its buffer; a direct caller passing an ordinary NUL-terminated
@@ -164,6 +157,23 @@ Items 7-9 are still open.
    iterates until `'\0'` (still bounded at 255 bytes).
 
 ### Still open
+
+5. **Possible unsigned underflow in the hour sub-count interpolation** —
+   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193):
+   `(hh_min_counts - hh_max_counts) / 12`, where both are `uint16_t`. This only produces the intended
+   result if `hh_min_counts > hh_max_counts`, and nothing in the calibration flow enforces that
+   ordering, so the underflow risk described here is still real in principle.
+   However: commit `601e823` "fixed" this by mirroring commit `d3e55e2`'s ("fix minute sweep
+   direction") swap for the analogous seconds/minutes term — interpolating from `0` up to
+   `(hh_max_counts - hh_min_counts)` instead. **That mirrored fix was reverted in a follow-up commit
+   after the user reported the hour display was no longer correct on real hardware.** So, unlike
+   seconds/minutes, the hour channel's *actual, hardware-validated calibration convention runs the
+   opposite direction* (`hh_min_counts > hh_max_counts` is correct as originally written) — the two
+   channels are not calibrated symmetrically, and the analogy this entry originally relied on doesn't
+   hold. The underlying fragility (an operator calibrating hour end-stops in the "wrong" order still
+   gets a silent bad result, with no enforcement or error) is unresolved; a real fix needs the
+   calibration flow itself to either enforce/store an explicit direction or use signed math that's
+   correct for either ordering — not a one-line swap guessed by analogy.
 
 7. **Generated dependency filenames don't match their build rule** —
    [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
