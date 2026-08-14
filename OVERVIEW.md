@@ -110,27 +110,13 @@ values are written to NVM and the clock returns to RUN.
 
 ## Known issues / real bugs
 
-Originally found via code review; items 1-4 and 6 below have since been fixed (each in its own
-commit). Item numbers are stable IDs matching the original list, not a strict ordering. Items 5, 7,
-8, 9 are still open — #5 specifically should not be re-attempted without hardware-in-loop
-verification; see its entry for why.
+Originally found via code review; items 2-4 and 6 below have since been fixed (each in its own
+commit). Item numbers are stable IDs matching the original list, not a strict ordering. Items 1, 5,
+7, 8, 9 are still open — #1 and #5 specifically should not be re-attempted without hardware-in-loop
+verification; see their entries for why (both had fixes flashed, then reverted, based on real
+regressions during this session).
 
 ### Fixed
-
-1. ~~Pushbuttons are configured as GPIO *outputs*, not inputs~~ — fixed in `3026468`.
-   [feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23) set INCR/DECR/ENTER
-   (`P2.0`/`P2.1`/`P2.2`) to `XMC_GPIO_MODE_OUTPUT_PUSH_PULL` with `output_level = HIGH`, then
-   `FeatPushbutton_Proc` called `XMC_GPIO_GetInput()` on them expecting to read an external switch.
-   The schematic backs up that this was a real mismatch, not just a firmware quirk: each button
-   (SW1/SW2/SW3) has its own switch-to-GND network with **two 22 kΩ series resistors + a 1 µF
-   debounce cap + a BAT760 Schottky clamp diode** (e.g. `R17`/`R20` for INCR, `R18`/`R21` for DECR,
-   `R19`/`R22` for ENTER) — exactly the RC-debounce-plus-clamp topology you'd design around a
-   *pulled-up input*, not something meant to fight an actively-driven push-pull output. Switched to
-   `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP`, which keeps the existing "`GetInput() == 1` means pressed"
-   polling logic unchanged. **Caveat:** the user recalls the buttons working on real hardware before
-   this change, which doesn't match the electrical analysis above — worth a bench check (scope/
-   multimeter on a button pin while pressing, both before and after this fix) rather than taking
-   either the analysis or the recollection as the last word.
 
 2. ~~`Build/makefile` has an empty `TOOLCHAIN_ROOT`~~ — fixed in `4f8b682`.
    [Build/makefile:41](Build/makefile#L41). Commit `2abc2cb` ("Update toolchain location for ubuntu")
@@ -158,6 +144,36 @@ verification; see its entry for why.
    iterates until `'\0'` (still bounded at 255 bytes).
 
 ### Still open
+
+1. **Pushbuttons are configured as GPIO *outputs*, not inputs — DO NOT edit without
+   hardware-in-loop verification.**
+   [feat_pushbutton.c:21-23](Source/Feat/feat_pushbutton.c#L21-L23) sets INCR/DECR/ENTER
+   (`P2.0`/`P2.1`/`P2.2`) to `XMC_GPIO_MODE_OUTPUT_PUSH_PULL` with `output_level = HIGH`, then
+   `FeatPushbutton_Proc` calls `XMC_GPIO_GetInput()` on them expecting to read an external switch.
+   The schematic shows each button (SW1/SW2/SW3) has its own switch-to-GND network with two 22 kΩ
+   series resistors + a 1 µF debounce cap + a BAT760 Schottky clamp diode, which reads like a
+   pulled-up-input topology, not something meant to fight an actively-driven push-pull output — so
+   this still looks wrong from static analysis.
+   **However**, commit `3026468` changed this to `XMC_GPIO_MODE_INPUT_INVERTED_PULL_UP`, and shortly
+   after that commit was flashed (alongside the other fixes in this session) the user reported the
+   hour gauge pegged off-scale. Known issue #5 below was the prime suspect and got reverted first,
+   with no change to the symptom - ruling it out. This pushbutton change is the only other
+   behavioral (non-cosmetic) change in the session, and it has a
+   direct, mechanistic path to exactly this symptom: `AppMode_Proc` ([app_mode.c:31](Source/App/app_mode.c#L31))
+   auto-enters `CALIBRATE` mode when `ENTER` reads `HELD`, and `calibrate_display()`'s first states
+   call `set_display_counts()`, which writes raw counts *directly* to the gauge hardware, bypassing
+   normal calibrated interpolation entirely - if `ENTER`/`INCR` read as continuously "pressed" (e.g.
+   because the 44 kΩ external network doesn't pull hard enough against the internal pull-up to
+   register a clean logic low, the concern flagged in the original analysis), the firmware would
+   silently fall into `CALIBRATE` within ~3 s of boot and get stuck slamming `hh_max_counts` to its
+   4095 clamp every 100 ms, forever (`transition()` needs a fresh `PRESSED`, not `HELD`, to advance,
+   which never arrives if the pin never reads as truly released).
+   `3026468` was reverted (`47204f6`) on this evidence, restoring the original output-mode
+   configuration - not confirmed correct, just confirmed to be the known-working baseline the user
+   had before this session. **Not yet confirmed** that this was actually the cause (the mechanism is
+   plausible but untested); if revisited, check the UART debug log for an unexpected
+   "Application mode transition ... to 2" (CALIBRATE) shortly after boot before changing this pin
+   configuration again.
 
 5. **Possible unsigned underflow in the hour sub-count interpolation — DO NOT edit without
    hardware-in-loop verification.**
