@@ -189,8 +189,13 @@ void update_display( void )
 
     /* Calculate Hours into display counts. */
     const uint16_t hour_count = linear_interp( now.hours, hh_min_time, hh_max_time, hh_min_counts, hh_max_counts );
-    /* Calculate the fractional part of an hour to add to the hours display count. */
-    const uint16_t min_of_hour_count = linear_interp( now.minutes, 0, 60, 0, ( ( hh_max_counts - hh_min_counts ) / 12 ) );
+    /* Calculate the fractional part of an hour to add to the hours display count. The hour sweep
+       runs opposite the minute sweep (ramps from the per-hour span down to 0 across the hour,
+       rather than 0 up to the span), so this can't just mirror the minute/second term below. Do the
+       span subtraction in signed 32-bit math so it's correct regardless of whether hh_min_counts or
+       hh_max_counts is numerically larger, instead of silently underflowing as a uint16_t. */
+    const int32_t hh_span = ( (int32_t)hh_min_counts - (int32_t)hh_max_counts ) / 12;
+    const int32_t min_of_hour_count = ( hh_span * ( 60 - (int32_t)now.minutes ) ) / 60;
     //LOG( FEAT_LOGGER_LEVEL__DEBUG, "now.hours = %d, hh_min_time = %d, hh_max_time = %d, hh_max_counts = %d, hh_min_counts = %d", now.hours, hh_min_time, hh_max_time, hh_max_counts, hh_min_counts );
 
     /* Calculate minutes into display counts.*/
@@ -201,7 +206,7 @@ void update_display( void )
 
 
     /* Set new channel intensity values. */
-    XMC_BCCU_CH_SetTargetIntensity( HOURS_CH, hour_count + min_of_hour_count );
+    XMC_BCCU_CH_SetTargetIntensity( HOURS_CH, (uint32_t)( (int32_t)hour_count + min_of_hour_count ) );
     XMC_BCCU_CH_SetTargetIntensity( MINUTES_CH, minute_count + sec_of_min_count );
 
     /* Transition all BCCU channels to their new intensity values. */
