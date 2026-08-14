@@ -43,6 +43,16 @@ MAP_FILE = "$(PROJ_NAME).map"
 TOOLCHAIN_ROOT ?= $(patsubst %/bin/arm-none-eabi-gcc,%,$(shell command -v arm-none-eabi-gcc))
 PROJECT_LOC=../Source
 
+# SEGGER J-Link Commander, for `make flash`. JLINK_DEVICE is this part's name as it appears in
+# J-Link's device database; it's a best guess derived from the XMC1302_T038x0032 compiler define
+# above (untested against real hardware/J-Link here) - override on the command line, or run
+# `JLinkExe` interactively and use its device picker, if it doesn't match.
+JLINK ?= JLinkExe
+JLINK_DEVICE ?= XMC1302-T038x0032
+JLINK_IF ?= SWD
+JLINK_SPEED ?= 4000
+JLINK_SCRIPT = jlink_flash.cmd
+
 # All Target
 all: $(BUILD_FILE).elf secondary-outputs
 
@@ -76,10 +86,17 @@ $(BUILD_FILE).siz: $(BUILD_FILE).elf
 clean:
 	rm -rf $(OBJS)$(SECONDARY_FLASH)$(SECONDARY_LIST)$(SECONDARY_SIZE)\
 		   $(ARM_GCC_FOR_XMC_LINKER_OUTPUT_TYPE_OUTPUTS)$(S_DEPS)$(S_UPPER_DEPS)\
-		   $(C_DEPS) $(BUILD_FILE).elf $(LIST_FILES) $(MAP_FILE) objects.rsp
+		   $(C_DEPS) $(BUILD_FILE).elf $(LIST_FILES) $(MAP_FILE) objects.rsp $(JLINK_SCRIPT)
 	-@echo;
 secondary-outputs: $(SECONDARY_FLASH) $(SECONDARY_LIST) $(SECONDARY_SIZE)
 
-.PHONY: all clean dependents
+# Flash over SWD via J-Link Commander. Builds the .hex first if needed.
+flash: $(BUILD_FILE).hex
+	@echo 'Flashing $(BUILD_FILE).hex to $(JLINK_DEVICE) via $(JLINK)'
+	@printf 'r\nh\nloadfile "$(BUILD_FILE).hex"\nr\ng\nq\n' > $(JLINK_SCRIPT)
+	"$(JLINK)" -device $(JLINK_DEVICE) -if $(JLINK_IF) -speed $(JLINK_SPEED) -autoconnect 1 -CommandFile $(JLINK_SCRIPT)
+	@rm -f $(JLINK_SCRIPT)
+
+.PHONY: all clean dependents flash
 .SECONDARY:
 

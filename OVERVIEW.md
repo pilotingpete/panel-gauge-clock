@@ -82,8 +82,11 @@ invokes `$(TOOLCHAIN_ROOT)/bin/arm-none-eabi-gcc` — **see [Known issues](#know
 ### Flashing
 
 On the XMC1300 boot kit dev board, flash `Build/Bin/panel_gauge_clock.hex` with **JFlashLite** (Segger
-J-Link). Command-line flashing via `JLinkExe`/J-Link Commander is a documented TODO in
-[readme.md](readme.md), not yet scripted.
+J-Link), or run `make flash` from `Build/` to do it from the command line via `JLinkExe`/J-Link
+Commander (builds the `.hex` first if needed). `make flash` assumes `JLinkExe` is on `PATH` and uses
+`JLINK_DEVICE=XMC1302-T038x0032` by default — a best guess derived from the compiler's
+`XMC1302_T038x0032` define, **not yet verified against real hardware**; override it (and
+`JLINK_IF`/`JLINK_SPEED`/`JLINK`) on the command line if J-Link doesn't recognize that device name.
 
 ### Serial console
 
@@ -193,8 +196,9 @@ Items 7-9 are still open.
   ACMP/VADC code anywhere in `Source/` — the feature exists on the PCB but not in firmware.
 - **No sleep/low-power mode**, despite the readme budgeting 2-6 mA sleep current against a 50 mA
   battery-backup budget. The MCU currently just spins the scheduler continuously.
-- **No command-line flashing path** — readme lists J-Link Commander scripting as a TODO; today's flow
-  requires JFlashLite's GUI.
+- ~~No command-line flashing path~~ — added `make flash` (`Build/makefile`), scripting `JLinkExe`/
+  J-Link Commander. `JLINK_DEVICE` is a best-guess default, not yet verified against real hardware —
+  see [Flashing](#flashing).
 - **Magic numbers scattered across modules** (debounce 30 ms, hold 3000 ms, calibration step ±5
   counts, calibration bounds 0-4095) aren't centralized, making them easy to drift out of sync if
   tuned in one place and not another.

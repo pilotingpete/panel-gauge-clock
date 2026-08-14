@@ -6,8 +6,9 @@ From _./Build dir_ `make clean` and `make all` are available.
 
 On the XMC1300 boot kit dev board, you can use jflash lite to install the hex file.
 
-Flash with jflash lite [JFlashLite] and seggerjlink
-ToDo: jlink commander to flash from command line
+Flash with jflash lite [JFlashLite] and seggerjlink, or from _./Build dir_ run `make flash` to flash
+via JLinkExe/J-Link Commander instead (device name defaults to `XMC1302-T038x0032`, override with
+`make flash JLINK_DEVICE=...` if J-Link doesn't recognize it).
 
 ## Hardware
 
