@@ -110,9 +110,10 @@ values are written to NVM and the clock returns to RUN.
 
 ## Known issues / real bugs
 
-Originally found via code review; items 1-6 below have since been fixed (each in its own commit).
-Item numbers are stable IDs matching the original list, not a strict ordering — #5 took three
-attempts (see its entry) before landing correctly against real hardware. Items 7-9 are still open.
+Originally found via code review; items 1-4 and 6 below have since been fixed (each in its own
+commit). Item numbers are stable IDs matching the original list, not a strict ordering. Items 5, 7,
+8, 9 are still open — #5 specifically should not be re-attempted without hardware-in-loop
+verification; see its entry for why.
 
 ### Fixed
 
@@ -150,26 +151,6 @@ attempts (see its entry) before landing correctly against real hardware. Items 7
    unsigned number that's always `>= 5`, firing the "log every 5 s" throttle on every scheduler tick
    around each minute boundary. Now computed as an explicit wraparound-safe value modulo 60.
 
-5. ~~Possible unsigned underflow in the hour sub-count interpolation~~ — fixed in `d4c5dfa`, after
-   two wrong attempts (see below). Originally
-   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193) computed
-   `(hh_min_counts - hh_max_counts) / 12` in `uint16_t`, which underflows to a huge value whenever
-   `hh_max_counts > hh_min_counts`.
-   - `601e823` "fixed" this by mirroring `d3e55e2`'s ("fix minute sweep direction") swap for the
-     analogous seconds/minutes term — flipping to interpolate from `0` up to
-     `(hh_max_counts - hh_min_counts)`, same shape as the minute term. **Wrong**: the user confirmed
-     the hour sweep is supposed to run in the *opposite* shape from the minute sweep (ramping down
-     across the hour, not up), so this silently changed intended behavior.
-   - Reverting `601e823` (`3258fd9`) restored the original shape but reintroduced the underflow —
-     confirmed on real hardware by the hour display pegging off-scale, the textbook symptom of this
-     exact `uint16_t` wraparound (this repo's calibration apparently has `hh_max_counts >
-     hh_min_counts`, opposite of what the original code's comment assumed).
-   - `d4c5dfa` keeps the *original* shape (ramp from a per-hour span down to `0` as minutes progress)
-     but computes the span and the final sum in signed 32-bit arithmetic, so it can't underflow
-     regardless of which of `hh_min_counts`/`hh_max_counts` is numerically larger. This is the
-     get-both-right fix: correct shape *and* no unsigned wraparound. Still not hardware-verified for
-     every hour of the sweep, just the specific peg symptom that was reported.
-
 6. ~~`FeatUART_PrintLine` scans for a literal `0x0A` byte instead of NUL-terminating~~ — fixed in
    `a38072f`. [feat_uart.c:47-59](Source/Feat/feat_uart.c#L47-L59) only worked because the `LOG()`
    macro always appends `"\n"` to its buffer; a direct caller passing an ordinary NUL-terminated
@@ -177,6 +158,24 @@ attempts (see its entry) before landing correctly against real hardware. Items 7
    iterates until `'\0'` (still bounded at 255 bytes).
 
 ### Still open
+
+5. **Possible unsigned underflow in the hour sub-count interpolation — DO NOT edit without
+   hardware-in-loop verification.**
+   [feat_gauge_display.c:193](Source/Feat/feat_gauge_display.c#L193):
+   `(hh_min_counts - hh_max_counts) / 12`, where both are `uint16_t`. In isolation this looks like it
+   only produces the intended result if `hh_min_counts > hh_max_counts`, and nothing in the
+   calibration flow enforces that ordering.
+   **However**, this was never actually confirmed broken on real hardware — it was flagged from
+   static code review alone. Three different attempts at "fixing" it this session (`601e823`,
+   `3258fd9`, `d4c5dfa` — swapping the interpolation shape, then trying signed 32-bit math) each
+   looked correct on paper but broke the display or pegged it off-scale on the user's actual board,
+   which was working correctly before any of them were flashed. All three were reverted; `e035219`
+   restores this function to be byte-for-byte identical to baseline commit `bdd718d`. Whatever
+   theoretical risk this line has, it isn't manifesting with this board's actual calibration data,
+   and repeated static-analysis-only "fixes" to calibration-direction-dependent integer math have
+   proven actively harmful here. If this is revisited, do it with the board connected, the UART debug
+   log open (logs `hh_max_counts`/`hh_min_counts` at boot), and verify each change against the real
+   sweep before considering it done — not from reading the code alone.
 
 7. **Generated dependency filenames don't match their build rule** —
    [Build/Feat/subdir.mk](Build/Feat/subdir.mk): `C_DEPS` lists
